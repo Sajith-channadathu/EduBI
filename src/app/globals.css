@@ -149,7 +149,7 @@ main { min-height: 60vh; }
 
 /* ---------- Home: lead ---------- */
 .lead-story { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0; overflow: hidden; }
-.lead-visual { background: var(--navy-900); min-height: 300px; position: relative; }
+.lead-visual { background: var(--navy-900); min-height: 300px; position: relative; overflow: hidden; }
 .lead-visual svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .visual-label { position: absolute; left: 16px; top: 16px; background: rgba(7, 21, 40, 0.85); color: #fff; font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 3px; }
 .visual-sub { position: absolute; left: 16px; bottom: 12px; color: #9fb0c8; font-size: 12px; }

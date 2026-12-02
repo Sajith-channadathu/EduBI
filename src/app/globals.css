@@ -205,7 +205,7 @@ th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { color: var(--ink); }
 
 /* ---------- Stats ---------- */
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .kpi { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
 .kpi .label { font-size: 12px; color: var(--muted); }
 .kpi .value { font-size: 26px; font-weight: 700; color: var(--navy-900); line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
@@ -274,12 +274,16 @@ footer.site .legal { border-top: 1px solid #1c3150; margin-top: 28px; padding-to
 .rel-list { list-style: none; margin: 0; padding: 0; }
 .rel-list li { padding: 9px 0; border-bottom: 1px solid var(--line-2); font-size: 14px; display: flex; gap: 8px; justify-content: space-between; align-items: baseline; }
 .rel-list li:last-child { border-bottom: 0; }
+.rel-list li > a { color: var(--navy-700); font-weight: 500; }
+.rel-list li > a:hover { color: var(--accent-ink); text-decoration: underline; }
 .notice { font-size: 13px; padding: 10px 12px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line); color: var(--ink-2); }
 .notice.warn { background: #fff8e6; border-color: #f0dc8c; }
 .progress { height: 6px; background: var(--line-2); border-radius: 3px; overflow: hidden; }
 .progress > span { display: block; height: 100%; background: var(--accent); }
 .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; }
 .tabs button { border: 0; background: none; padding: 10px 14px; font-weight: 600; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+.tabs a { padding: 10px 14px; font-weight: 600; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs a.on { color: var(--navy-900); border-bottom-color: var(--accent); }
 .tabs button[aria-selected='true'] { color: var(--navy-900); border-bottom-color: var(--accent); }
 
 /* ---------- Forms ---------- */

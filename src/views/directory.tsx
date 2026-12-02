@@ -1,0 +1,264 @@
+'use client';
+import { useState } from 'react';
+import { Link, useRoute } from '@/lib/router';
+import { useStore } from '@/lib/store';
+import { articlesMentioning, countryShort, entityHref, entityLabel, getOrg, getProject, inRegion, orgGraph, relationshipsFor } from '@/lib/graph';
+import { fmtDate, fmtNum } from '@/lib/format';
+import { countries, sources } from '@/data/countries';
+import { institutions, organisations } from '@/data/organisations';
+import type { EntityRef, OrgType } from '@/data/types';
+import { Conf, Crumbs, DataTable, DemoNote, Mono, ProjectStatusTag, StatusTag, Tag } from '@/components/ui';
+import { ListingCard } from '@/components/cards';
+import { AdvisoryPrompt, ArticleList, CorrectionLink, LinkedRecords, SideBox } from '@/components/related';
+import { NotFound, RegionNote } from './news';
+
+const TYPES: OrgType[] = ['Operator', 'Investor', 'Developer', 'University', 'EdTech', 'Adviser'];
+
+export function DirectoryIndex() {
+  const { query } = useRoute();
+  const { region } = useStore();
+  const [tab, setTab] = useState<'orgs' | 'inst'>(query.get('tab') === 'institutions' ? 'inst' : 'orgs');
+  const [q, setQ] = useState('');
+  const [type, setType] = useState('');
+  const [country, setCountry] = useState('');
+  const [segment, setSegment] = useState('');
+  const orgs = organisations.filter((o) => inRegion(o.country, region))
+    .filter((o) => !q || (o.name + o.city + o.description).toLowerCase().includes(q.toLowerCase()))
+    .filter((o) => !type || o.types.includes(type as OrgType))
+    .filter((o) => !country || o.country === country)
+    .filter((o) => !segment || o.segments.includes(segment as never));
+  const insts = institutions.filter((i) => inRegion(i.country, region))
+    .filter((i) => !q || (i.name + i.city).toLowerCase().includes(q.toLowerCase()))
+    .filter((i) => !country || i.country === country)
+    .filter((i) => !segment || i.segment === segment);
+  return (
+    <div className="page"><div className="wrap">
+      <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Directory' }]} />
+      <div className="page-head">
+        <div><h1>Education directory</h1><p>Operators, investors, developers, universities and their campuses, with ownership, relationships, sources and a change history.</p></div>
+        <div style={{ display: 'flex', gap: 8 }}><Link to="/enquire/claim" className="btn btn-ghost">Claim or add an organisation</Link></div>
+      </div>
+      <RegionNote />
+      <div className="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'orgs'} onClick={() => setTab('orgs')}>Organisations ({orgs.length})</button>
+        <button role="tab" aria-selected={tab === 'inst'} onClick={() => setTab('inst')}>Institutions and campuses ({insts.length})</button>
+      </div>
+      <div className="filters">
+        <label className="grow">Search<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or city" /></label>
+        {tab === 'orgs' && <label>Type<select value={type} onChange={(e) => setType(e.target.value)}><option value="">All</option>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>}
+        <label>Country<select value={country} onChange={(e) => setCountry(e.target.value)}><option value="">All</option>{countries.map((c) => <option key={c.iso} value={c.iso}>{c.name}</option>)}</select></label>
+        <label>Segment<select value={segment} onChange={(e) => setSegment(e.target.value)}><option value="">All</option>{['K-12', 'Early years', 'Higher education', 'EdTech', 'Vocational', 'Education real estate'].map((s) => <option key={s}>{s}</option>)}</select></label>
+      </div>
+      {tab === 'orgs' ? (
+        <DataTable rows={orgs} rowKey={(o) => o.slug} initialSort={{ key: 'name', dir: 1 }} columns={[
+          { key: 'name', label: 'Organisation', sort: (o) => o.name, render: (o) => <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Mono name={o.name} /><div><Link to={`/org/${o.slug}`} className="title">{o.name}</Link><div className="sub">{o.ownership}</div></div></div> },
+          { key: 'type', label: 'Type', sort: (o) => o.types[0], render: (o) => o.types.map((t) => <Tag key={t} tone="plain">{t}</Tag>) },
+          { key: 'loc', label: 'HQ', sort: (o) => o.country + o.city, render: (o) => <>{o.city}<div className="sub">{countryShort(o.country)}</div></> },
+          { key: 'seg', label: 'Segments', render: (o) => <span className="small">{o.segments.join(', ')}</span> },
+          { key: 'comp', label: 'Profile', num: true, sort: (o) => o.completeness, render: (o) => <div style={{ minWidth: 80 }}><div className="progress"><span style={{ width: `${o.completeness}%` }} /></div><div className="sub">{o.completeness}% complete</div></div> },
+          { key: 'ver', label: 'Last verified', sort: (o) => o.lastVerified, render: (o) => <span className="nowrap small">{fmtDate(o.lastVerified)}</span> },
+        ]} />
+      ) : (
+        <DataTable rows={insts} rowKey={(i) => i.slug} initialSort={{ key: 'name', dir: 1 }} columns={[
+          { key: 'name', label: 'Institution', sort: (i) => i.name, render: (i) => <><Link to={`/institution/${i.slug}`} className="title">{i.name}</Link><div className="sub">Operator: <Link to={`/org/${i.operator}`}>{getOrg(i.operator)?.name}</Link></div></> },
+          { key: 'loc', label: 'Location', sort: (i) => i.city, render: (i) => <>{i.city}<div className="sub">{countryShort(i.country)}</div></> },
+          { key: 'cur', label: 'Curricula', render: (i) => i.curricula.join(', ') },
+          { key: 'cap', label: 'Capacity', num: true, sort: (i) => i.capacity, render: (i) => fmtNum(i.capacity) },
+          { key: 'enr', label: 'Enrolment', num: true, sort: (i) => i.enrolment, render: (i) => fmtNum(i.enrolment) },
+          { key: 'util', label: 'Utilisation', num: true, sort: (i) => i.enrolment / i.capacity, render: (i) => `${Math.round((i.enrolment / i.capacity) * 100)}%` },
+          { key: 'yr', label: 'Opened', num: true, sort: (i) => i.yearOpened, render: (i) => i.yearOpened },
+        ]} />
+      )}
+      <p className="source-line">Directory search is uncapped during launch. UAE and Saudi Arabia are seeded in full; other countries include organisations that appear in news, deals or projects.</p>
+    </div></div>
+  );
+}
+
+const REL_VERB: Record<string, [string, string]> = {
+  owns: ['Owns', 'Owned by'], operates: ['Operates', 'Operated by'], 'invests in': ['Investor in', 'Investor'],
+  'JV partner of': ['JV partner of', 'JV partner'], 'subsidiary of': ['Subsidiary of', 'Parent of'], 'developer of': ['Developer of', 'Developed by'],
+  'franchisee of': ['Franchisee of', 'Franchisor of'], 'branch campus of': ['Has branch campus', 'Branch campus of'], 'manages under contract': ['Manages', 'Managed by'],
+};
+
+function Relationships({ me }: { me: EntityRef }) {
+  const rels = relationshipsFor(me);
+  if (!rels.length) return <p className="small muted">No relationships recorded yet.</p>;
+  return (
+    <DataTable rows={rels} rowKey={(r) => r.from.id + r.to.id + r.type} columns={[
+      { key: 'rel', label: 'Relationship', render: (r) => { const out = r.from.id === me.id; return <b>{REL_VERB[r.type]?.[out ? 0 : 1] ?? r.type}</b>; } },
+      { key: 'who', label: 'Record', render: (r) => { const other = r.from.id === me.id ? r.to : r.from; return <Link to={entityHref(other)}>{entityLabel(other)}</Link>; } },
+      { key: 'stake', label: 'Stake', num: true, render: (r) => (r.stake ? `${r.stake}%` : '—') },
+      { key: 'since', label: 'Since', render: (r) => <span className="nowrap">{fmtDate(r.start)}</span> },
+      { key: 'conf', label: 'Conf.', render: (r) => <span title={sources.find((s) => s.id === r.sourceId)?.name}><Conf c={r.confidence} /></span> },
+    ]} />
+  );
+}
+
+export function OrgProfile({ slug }: { slug: string }) {
+  const o = organisations.find((x) => x.slug === slug);
+  const [tab, setTab] = useState<'overview' | 'history'>('overview');
+  if (!o) return <NotFound what="organisation" />;
+  const g = orgGraph(o.slug);
+  const refs: EntityRef[] = [
+    ...g.institutions.map((i) => ({ kind: 'institution' as const, id: i.slug })),
+    ...g.projects.map((p) => ({ kind: 'project' as const, id: p.slug })),
+    ...g.deals.map((d) => ({ kind: 'deal' as const, id: d.slug })),
+    ...g.listings.map((l) => ({ kind: 'listing' as const, id: l.ref })),
+    { kind: 'country', id: o.country },
+  ];
+  return (
+    <>
+      <div className="detail-head"><div className="wrap">
+        <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Directory', to: '/directory' }, { label: countryShort(o.country), to: `/country/${o.country.toLowerCase()}` }]} />
+        <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <Mono name={o.name} size="lg" />
+          <div style={{ flex: 1, minWidth: 260 }}>
+            <div className="meta" style={{ marginBottom: 6 }}>{o.types.map((t) => <Tag key={t} tone="navy">{t}</Tag>)}{o.claimed ? <Tag tone="good" title="Claimed by the organisation; owner edits go through review">Claimed profile</Tag> : <Tag tone="plain">Unclaimed</Tag>}<DemoNote text="Fictional organisation" /></div>
+            <h1>{o.name}</h1>
+            <p className="lede">{o.description}</p>
+            <div className="meta" style={{ marginTop: 8 }}>
+              <span>{o.city}, {countryShort(o.country)}</span><span>Founded {o.founded}</span><span>{o.ownership}</span>
+              <span>Last verified {fmtDate(o.lastVerified)}</span>
+            </div>
+          </div>
+          <div style={{ minWidth: 200 }} className="small">
+            <div className="muted">Profile completeness</div>
+            <div className="progress" style={{ margin: '4px 0' }}><span style={{ width: `${o.completeness}%` }} /></div>
+            <b>{o.completeness}%</b>
+            <div style={{ marginTop: 10, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {!o.claimed && <Link to={`/enquire/claim?org=${o.slug}`} className="btn btn-ghost btn-sm">Claim this profile</Link>}
+              <Link to={`/enquire/correction?page=/org/${o.slug}`} className="btn btn-ghost btn-sm">Suggest a correction</Link>
+            </div>
+          </div>
+        </div>
+        <div className="facts">
+          {o.keyFacts.map((f) => <div key={f.label}><div className="label">{f.label}</div><div className="value">{f.value} <Conf c={f.confidence} /></div></div>)}
+          <div><div className="label">Size</div><div className="value">{o.sizeBand}</div></div>
+          <div><div className="label">Segments</div><div className="value">{o.segments.join(', ')}</div></div>
+        </div>
+      </div></div>
+      <div className="page"><div className="wrap grid">
+        <div className="c8">
+          <div className="tabs" role="tablist">
+            <button role="tab" aria-selected={tab === 'overview'} onClick={() => setTab('overview')}>Overview</button>
+            <button role="tab" aria-selected={tab === 'history'} onClick={() => setTab('history')}>What changed ({g.changes.length})</button>
+          </div>
+          {tab === 'overview' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+              <section><h2 style={{ fontSize: 17, marginBottom: 10 }}>Ownership and relationships</h2><Relationships me={{ kind: 'org', id: o.slug }} /></section>
+              {g.institutions.length > 0 && (
+                <section><h2 style={{ fontSize: 17, marginBottom: 10 }}>Institutions operated</h2>
+                  <DataTable rows={g.institutions} rowKey={(i) => i.slug} columns={[
+                    { key: 'n', label: 'Institution', render: (i) => <><Link to={`/institution/${i.slug}`} className="title">{i.name}</Link><div className="sub">{i.curricula.join(', ')}</div></> },
+                    { key: 'c', label: 'City', render: (i) => i.city },
+                    { key: 'cap', label: 'Capacity', num: true, render: (i) => fmtNum(i.capacity) },
+                    { key: 'e', label: 'Enrolment', num: true, render: (i) => <>{fmtNum(i.enrolment)} <Conf c={i.confidence} /></> },
+                    { key: 'y', label: 'Opened', num: true, render: (i) => i.yearOpened },
+                  ]} />
+                </section>
+              )}
+              {g.projects.length > 0 && (
+                <section><h2 style={{ fontSize: 17, marginBottom: 10 }}>Projects and expansion pipeline</h2>
+                  <DataTable rows={g.projects} rowKey={(p) => p.slug} columns={[
+                    { key: 'n', label: 'Project', render: (p) => <><Link to={`/projects/${p.slug}`} className="title">{p.name}</Link><div className="sub">{p.operator === o.slug ? 'Operator' : 'Developer'}</div></> },
+                    { key: 's', label: 'Status', render: (p) => <ProjectStatusTag s={p.status} /> },
+                    { key: 'c', label: 'Seats', num: true, render: (p) => fmtNum(p.capacity) },
+                    { key: 'o', label: 'Opens', num: true, render: (p) => p.openingYear },
+                  ]} />
+                </section>
+              )}
+              {g.deals.length > 0 && (
+                <section><h2 style={{ fontSize: 17, marginBottom: 10 }}>Transactions</h2>
+                  <DataTable rows={g.deals} rowKey={(d) => d.slug} columns={[
+                    { key: 'd', label: 'Date', render: (d) => <span className="nowrap">{fmtDate(d.date)}</span> },
+                    { key: 't', label: 'Transaction', render: (d) => <><Link to={`/deals/${d.slug}`} className="title">{d.title}</Link><div className="sub">{d.target === o.slug ? 'Target' : d.acquirers.includes(o.slug) ? 'Acquirer / investor' : 'Adviser'}</div></> },
+                    { key: 's', label: 'Status', render: (d) => <StatusTag s={d.status} /> },
+                  ]} />
+                </section>
+              )}
+              {g.listings.length > 0 && <section><h2 style={{ fontSize: 17, marginBottom: 10 }}>Related opportunities</h2><div className="cards">{g.listings.map((l) => <ListingCard key={l.ref} l={l} />)}</div></section>}
+            </div>
+          ) : (
+            <section className="panel panel-pad">
+              <ol className="timeline">
+                {g.changes.map((c, i) => (
+                  <li key={i} className={i === 0 ? 'current' : ''}>
+                    <div><Tag tone="plain">{c.type}</Tag> {c.text}</div>
+                    <div className="when">{fmtDate(c.date)} · Source: {sources.find((s) => s.id === c.sourceId)?.name}</div>
+                  </li>
+                ))}
+              </ol>
+              {!g.changes.length && <p className="muted small">No changes recorded yet.</p>}
+              <p className="small muted" style={{ margin: 0 }}>Tracked fields keep their history: previous values are never overwritten (FR-DATA-01).</p>
+            </section>
+          )}
+          <CorrectionLink page={`/org/${o.slug}`} />
+        </div>
+        <aside className="c4" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <SideBox title="News and interviews"><ArticleList items={g.articles} /></SideBox>
+          <LinkedRecords refs={refs} title="Connected records" />
+          <SideBox title="Data quality">
+            <div className="small" style={{ display: 'grid', gap: 6 }}>
+              <div><Conf c="A" /> Confirmed by the organisation or an official register</div>
+              <div><Conf c="B" /> Reported by a reliable source</div>
+              <div><Conf c="C" /> Single secondary source; shown as an estimate</div>
+            </div>
+          </SideBox>
+          <AdvisoryPrompt context="this organisation or its market" />
+        </aside>
+      </div></div>
+    </>
+  );
+}
+
+export function InstitutionProfile({ slug }: { slug: string }) {
+  const i = institutions.find((x) => x.slug === slug);
+  if (!i) return <NotFound what="institution" />;
+  const op = getOrg(i.operator);
+  const prj = i.projectSlug ? getProject(i.projectSlug) : undefined;
+  const ref: EntityRef = { kind: 'institution', id: i.slug };
+  const siblings = institutions.filter((x) => x.operator === i.operator && x.slug !== i.slug);
+  const news = articlesMentioning(ref);
+  const refs: EntityRef[] = [{ kind: 'org', id: i.operator }, ...(prj ? [{ kind: 'project' as const, id: prj.slug }] : []), ...siblings.map((s) => ({ kind: 'institution' as const, id: s.slug })), { kind: 'country', id: i.country }];
+  return (
+    <>
+      <div className="detail-head"><div className="wrap">
+        <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Directory', to: '/directory?tab=institutions' }, { label: op?.name ?? '', to: `/org/${i.operator}` }]} />
+        <div className="meta" style={{ marginBottom: 8 }}><Tag tone="navy">Institution</Tag><Tag tone="plain">{i.segment}</Tag><DemoNote text="Fictional institution" /></div>
+        <h1>{i.name}</h1>
+        <p className="lede">Operated by <Link to={`/org/${i.operator}`}><b>{op?.name}</b></Link> in {i.city}, {countryShort(i.country)}. Last verified {fmtDate(i.lastVerified)}.</p>
+        <div className="facts">
+          <div><div className="label">Curricula</div><div className="value">{i.curricula.join(', ')}</div></div>
+          <div><div className="label">Capacity</div><div className="value">{fmtNum(i.capacity)} <Conf c={i.confidence} /></div></div>
+          <div><div className="label">Enrolment</div><div className="value">{fmtNum(i.enrolment)} <Conf c={i.confidence} /></div></div>
+          <div><div className="label">Utilisation</div><div className="value">{Math.round((i.enrolment / i.capacity) * 100)}%</div></div>
+          <div><div className="label">Annual fees</div><div className="value">{i.feeBand}</div></div>
+          <div><div className="label">Opened</div><div className="value">{i.yearOpened}</div></div>
+          <div><div className="label">Accreditation</div><div className="value">{i.accreditation}</div></div>
+        </div>
+      </div></div>
+      <div className="page"><div className="wrap grid">
+        <div className="c8" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          {prj && (
+            <section className="panel panel-pad">
+              <h2 style={{ fontSize: 17, marginBottom: 6 }}>Project history</h2>
+              <p className="small muted">This institution was tracked as a project before it opened (FR-PRJ-04). <Link to={`/projects/${prj.slug}`}><b>View project record</b></Link></p>
+              <ol className="timeline">{[...prj.history].reverse().map((h, n) => <li key={h.date} className={n === 0 ? 'current' : ''}><b>{h.status}</b><div className="when">{fmtDate(h.date)}</div></li>)}</ol>
+            </section>
+          )}
+          <section><h2 style={{ fontSize: 17, marginBottom: 10 }}>Ownership and relationships</h2><Relationships me={ref} /></section>
+          {siblings.length > 0 && (
+            <section><h2 style={{ fontSize: 17, marginBottom: 10 }}>Other campuses of {op?.name}</h2>
+              <ul className="rel-list panel" style={{ padding: '4px 16px' }}>{siblings.map((s) => <li key={s.slug}><Link to={`/institution/${s.slug}`}>{s.name}</Link><span className="small muted">{fmtNum(s.capacity)} seats</span></li>)}</ul>
+            </section>
+          )}
+          <CorrectionLink page={`/institution/${i.slug}`} />
+        </div>
+        <aside className="c4" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <LinkedRecords refs={refs} />
+          <SideBox title="Coverage"><ArticleList items={news} /></SideBox>
+        </aside>
+      </div></div>
+    </>
+  );
+}

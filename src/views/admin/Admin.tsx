@@ -5,10 +5,10 @@ import { createContext, Fragment, useContext, useMemo, useState, useSyncExternal
 import { Link, useRoute } from '@/lib/router';
 import { useStore } from '@/lib/store';
 import { articleHref, countryShort, getOrg, orgName } from '@/lib/graph';
-import { daysSince, daysUntil, fmtDate, fmtNum, fmtUsd } from '@/lib/format';
+import { daysSince, daysUntil, fmtDate, fmtNum, fmtUsd, TODAY } from '@/lib/format';
 import { nextIssue } from '@/lib/newsletter';
 import { agentLog, agents, reviewTasks, type EnquiryStatus, type ReviewTask } from '@/data/admin';
-import { articles, changeEvents, fieldHistory, sourceName, tenders } from '@/lib/repo';
+import { articles, changeEvents, commit, fieldHistory, sourceName, tenders } from '@/lib/repo';
 import { workflow } from '@/lib/workflow';
 import { WorkflowAdmin } from './Workflow';
 import { FieldHistoryTable } from '@/components/history';
@@ -70,7 +70,13 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     articleStatus, setArticle: (slug, s) => { setArticleStatus((x) => ({ ...x, [slug]: s })); log(`Set article "${slug}" to ${s}`); },
     listingFlow, setListing: (ref, w) => { setListingFlow((x) => ({ ...x, [ref]: w })); log(`Moved listing ${ref} to ${w}`); },
     verified, verify: (slug) => { setVerified((x) => ({ ...x, [slug]: '2026-12-02' })); log(`Marked ${orgName(slug)} as verified`); },
-    projStatus, setProj: (slug, s, src) => { setProjStatus((x) => ({ ...x, [slug]: s })); log(`Changed project "${slug}" status to ${s} (source: ${src})`); },
+    projStatus, setProj: (slug, s, src) => {
+      // Written to the shared repository so the public tracker, project page and monitor update.
+      const sourceId = sources.find((x) => x.name === src)?.id ?? src;
+      commit((d) => { const p = d.projects.find((x) => x.slug === slug); if (p) { p.status = s; p.history.push({ status: s, date: TODAY, sourceId }); } });
+      setProjStatus((x) => ({ ...x, [slug]: s }));
+      log(`Changed project "${slug}" status to ${s} (source: ${src})`);
+    },
     settings, toggle: (k) => { setSettings((x) => ({ ...x, [k]: !x[k] })); log(`Toggled setting "${k}"`); },
     audit, log,
   };
@@ -80,7 +86,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 // ---------- Layout ----------
 const SECTIONS: { id: string; label: string; group: string; adm: string }[] = [
   { id: '', label: 'Overview', group: 'Home', adm: 'ADM-01' },
-  { id: 'workflow', label: 'Agent discovery workflow', group: 'Home', adm: 'ADM-05, FR-SRC-07' },
+  { id: 'workflow', label: 'Agent discovery workflow', group: 'Home', adm: 'ADM-05, FR-SRC-11' },
   { id: 'review', label: 'AI content approval queue', group: 'Home', adm: 'ADM-05' },
   { id: 'enquiries', label: 'Enquiry inbox', group: 'Home', adm: 'ADM-18' },
   { id: 'content', label: 'News management', group: 'Content', adm: 'ADM-03' },
@@ -90,10 +96,10 @@ const SECTIONS: { id: string; label: string; group: string; adm: string }[] = [
   { id: 'projects', label: 'Project tracker', group: 'Data', adm: 'ADM-04' },
   { id: 'transactions', label: 'Transaction management', group: 'Data', adm: 'ADM-04' },
   { id: 'verification', label: 'Data verification', group: 'Data', adm: 'ADM-19' },
-  { id: 'corrections', label: 'Corrections queue', group: 'Data', adm: 'ADM-19, FR-ENQ-08' },
+  { id: 'corrections', label: 'Corrections queue', group: 'Data', adm: 'ADM-16, FR-ENQ-09' },
   { id: 'listings', label: 'Opportunity management', group: 'Marketplace', adm: 'ADM-12' },
   { id: 'requirements', label: 'Requirements', group: 'Marketplace', adm: 'ADM-12' },
-  { id: 'tenders', label: 'Tender management', group: 'Marketplace', adm: 'ADM-13' },
+  { id: 'tenders', label: 'Tender management', group: 'Marketplace', adm: 'ADM-04, FR-TND-01' },
   { id: 'sources', label: 'Source registry', group: 'AI and sources', adm: 'ADM-07' },
   { id: 'agents', label: 'AI agent monitoring', group: 'AI and sources', adm: 'ADM-06' },
   { id: 'audit', label: 'Audit and change history', group: 'Governance', adm: 'ADM-14, FR-DATA-01' },
@@ -746,7 +752,7 @@ function NewsletterAdmin() {
         <Kpi label="Issue status" value={state} note={`Monday ${fmtDate(issue.date)}, 07:00 GST`} />
       </div>
       <div className="grid">
-        <div className="c7">
+        <div className="c12">
           <Panel title={`Next issue: ${fmtDate(issue.date)}`} action={
             <div style={{ display: 'flex', gap: 6 }}>
               <button className="btn btn-ghost btn-sm" disabled={state !== 'Draft'} onClick={() => { setState('Approved'); log(`Approved newsletter issue of ${issue.date} (${stories.length} stories)`); }}>Approve content</button>
@@ -773,9 +779,9 @@ function NewsletterAdmin() {
             </div>
           </Panel>
         </div>
-        <div className="c5">
+        <div className="c12">
           <Panel title="Subscribers and consent records">
-            <table className="data stack">
+            <div className="table-wrap"><table className="data stack">
               <thead><tr><th>Email</th><th>Markets</th><th>Source</th><th>Consent</th><th>Status</th></tr></thead>
               <tbody>{subscribers.map((s) => (
                 <tr key={s.email}>
@@ -786,7 +792,7 @@ function NewsletterAdmin() {
                   <td data-l="Status"><Tag tone={s.status === 'Confirmed' ? 'good' : 'warn'}>{s.status}</Tag></td>
                 </tr>
               ))}</tbody>
-            </table>
+            </table></div>
             <p className="small muted" style={{ marginBottom: 0 }}>Sign-ups from the homepage, the newsletter page and enquiry forms (when the newsletter box is ticked) appear here. Sending is simulated.</p>
           </Panel>
         </div>
@@ -795,7 +801,7 @@ function NewsletterAdmin() {
   );
 }
 
-// ---------- Corrections queue (ADM-19, FR-ENQ-08) ----------
+// ---------- Corrections queue (ADM-16, FR-ENQ-09) ----------
 function CorrectionsAdmin() {
   const { enquiries, updateEnquiry } = useStore();
   const { log, verified } = useAdmin();
@@ -831,7 +837,7 @@ function CorrectionsAdmin() {
   );
 }
 
-// ---------- Tender management (ADM-13) ----------
+// ---------- Tender management (ADM-04, FR-TND) ----------
 function TendersAdmin() {
   const { log } = useAdmin();
   const [status, setStatus] = useState<Record<string, string>>({});
@@ -845,7 +851,7 @@ function TendersAdmin() {
         { key: 'dl', label: 'Deadline', sort: (t) => t.deadline, render: (t) => { const d = daysUntil(t.deadline); return <span className="nowrap small">{fmtDate(t.deadline)} <b style={{ color: d <= 14 && d >= 0 ? 'var(--bad)' : undefined }}>({d}d)</b></span>; } },
         { key: 'v', label: 'Est. value', render: (t) => <span className="small">{t.estValue ?? '—'}</span> },
         { key: 's', label: 'Status', render: (t) => (
-          <select className="mini" value={status[t.id] ?? t.status} onChange={(e) => { setStatus((x) => ({ ...x, [t.id]: e.target.value })); log(`Set tender ${t.id} status to ${e.target.value}`); }}>
+          <select className="mini" value={status[t.id] ?? t.status} onChange={(e) => { const v = e.target.value as typeof t.status; commit((d) => { const x = d.tenders.find((y) => y.id === t.id); if (x) x.status = v; }); setStatus((x) => ({ ...x, [t.id]: v })); log(`Set tender ${t.id} status to ${v}`); }}>
             {['Open', 'Closing soon', 'Closed', 'Awarded'].map((s) => <option key={s}>{s}</option>)}
           </select>
         ) },

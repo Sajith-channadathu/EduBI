@@ -1,4 +1,4 @@
-// AI discovery-to-publication workflow (PRD FR-SRC-06/07, ADM-05, ADM-14).
+// AI discovery-to-publication workflow (PRD FR-SRC-11, FR-SRC-07, ADM-05, ADM-14, FR-DATA-01/02).
 // A simulated news agent turns one source announcement into a bundle of proposed changes.
 // An admin approves, edits or rejects each change; applying the bundle writes the approved
 // changes to the shared repository, so the news page, project tracker, organisation profile,

@@ -7,7 +7,7 @@ import { fmtDate, fmtShortDate, fmtMoney, fmtNum, daysUntil } from '@/lib/format
 import { articles, countries, deals, listings, organisations, projects, requirements, sectors, tenders } from '@/lib/repo';
 import { marketActivity } from '@/lib/monitor';
 import { validateEmail } from '@/lib/validation';
-import { InterviewCard, ListingCard, OrgCard, StoryCard } from '@/components/cards';
+import { InterviewCard, ListingCard, OrgCard } from '@/components/cards';
 import { Bars, DemoNote, LinkedChips, OriginBadge, ProjectStatusTag, SecHead, StatusTag, Tag } from '@/components/ui';
 import { SiteVisual } from '@/components/SiteVisual';
 
@@ -30,7 +30,6 @@ export function Home() {
   const news = articles.filter((a) => (a.type === 'news' || a.type === 'feature') && r(a)).sort((a, b) => b.date.localeCompare(a.date));
   const lead = news.find((a) => a.featured) ?? news[0];
   const latest = news.filter((a) => a !== lead).slice(0, 5);
-  const subs = latest.slice(0, 2);
 
   const opps = listings.filter((l) => r(l) && l.status !== 'Closed').sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.posted.localeCompare(a.posted)).slice(0, 4);
   const prj = projects.filter((p) => r(p) && p.status !== 'Opened').sort((a, b) => (b.history.at(-1)?.date ?? '').localeCompare(a.history.at(-1)?.date ?? '')).slice(0, 5);
@@ -88,7 +87,6 @@ export function Home() {
                     <LinkedChips refs={lead.mentions} limit={5} />
                   </div>
                 </article>
-                <div className="sub-feature hide-mobile">{subs.map((a) => <StoryCard key={a.slug} a={a} />)}</div>
               </>
             ) : <div className="empty">No featured stories for this market yet.</div>}
           </section>

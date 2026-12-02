@@ -340,7 +340,9 @@ button:disabled { opacity: 0.6; cursor: default; }
   .admin-side nav { display: flex; gap: 4px; overflow-x: auto; }
   .admin-group { display: flex; gap: 4px; margin: 0; }
   .admin-group-label { display: none; }
-  .admin-link { white-space: nowrap; }
+  .admin-link { white-space: nowrap; flex: none; }
+  .admin-group { flex: none; }
+  .admin-side nav { padding-bottom: 6px; }
   .admin-top { position: static; }
   .side-by-side { grid-template-columns: 1fr; }
   .c3, .c4, .c5, .c6, .c7, .c8, .c9 { grid-column: span 12; }

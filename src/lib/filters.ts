@@ -64,9 +64,16 @@ export function countriesForRegion(region: Region) {
 export function useCountryFilter(initial = '') {
   const { region } = useStore();
   const [country, setCountry] = useState(initial.toUpperCase());
-  const locked = region === 'AE' || region === 'SA';
   useEffect(() => {
     if (country && !inRegion(country as CountryCode, region)) setCountry('');
   }, [region, country]);
-  return { country: locked ? region : country, setCountry, options: countriesForRegion(region), locked, region };
+  return { ...syncCountry(region, country), setCountry, options: countriesForRegion(region), region };
+}
+
+/** Pure rule behind useCountryFilter: a single-country market locks the country filter, and a
+ *  country outside the selected market is dropped. */
+export function syncCountry(region: Region, country: string): { country: string; locked: boolean } {
+  const locked = region === 'AE' || region === 'SA';
+  if (locked) return { country: region, locked };
+  return { country: country && inRegion(country as CountryCode, region) ? country : '', locked };
 }

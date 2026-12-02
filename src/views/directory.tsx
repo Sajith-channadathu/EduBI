@@ -114,7 +114,9 @@ function Relationships({ me }: { me: EntityRef }) {
 
 export function OrgProfile({ slug }: { slug: string }) {
   const o = findOrg(slug);
-  const [tab, setTab] = useState<'overview' | 'activity' | 'fields'>('overview');
+  const { query: q0 } = useRoute();
+  const t0 = q0.get('tab');
+  const [tab, setTab] = useState<'overview' | 'activity' | 'fields'>(t0 === 'fields' || t0 === 'activity' ? t0 : 'overview');
   if (!o) return <NotFound what="organisation" />;
   const g = orgGraph(o.slug);
   const refs: EntityRef[] = [

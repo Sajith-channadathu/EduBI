@@ -1,13 +1,18 @@
 'use client';
 // Prototype administration dashboard (PRD section 14). Everything happens in memory in this
 // browser tab: no login, no database, nothing is published anywhere.
-import { createContext, Fragment, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link, useRoute } from '@/lib/router';
 import { useStore } from '@/lib/store';
 import { articleHref, countryShort, getOrg, orgName } from '@/lib/graph';
-import { daysSince, fmtDate, fmtNum, fmtUsd } from '@/lib/format';
+import { daysSince, daysUntil, fmtDate, fmtNum, fmtUsd } from '@/lib/format';
+import { nextIssue } from '@/lib/newsletter';
 import { agentLog, agents, reviewTasks, type EnquiryStatus, type ReviewTask } from '@/data/admin';
-import { articles } from '@/lib/repo';
+import { articles, changeEvents, fieldHistory, sourceName, tenders } from '@/lib/repo';
+import { workflow } from '@/lib/workflow';
+import { WorkflowAdmin } from './Workflow';
+import { FieldHistoryTable } from '@/components/history';
+import { keyFactsWithProvenance } from '@/lib/repo';
 import { countries, sources } from '@/lib/repo';
 import { categoryLabels, listings, originInfo, requirements } from '@/lib/repo';
 import { institutions, organisations } from '@/lib/repo';
@@ -39,10 +44,11 @@ interface AdminState {
   log: (action: string) => void;
 }
 const Ctx = createContext<AdminState | null>(null);
-const useAdmin = () => useContext(Ctx)!;
+export const useAdmin = () => useContext(Ctx)!;
+export const ADMIN_ME = 'S. Admin (demo)';
 const ME = 'S. Admin (demo)';
 
-function AdminProvider({ children }: { children: ReactNode }) {
+export function AdminProvider({ children }: { children: ReactNode }) {
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const [agentStatus, setAgentStatus] = useState<Record<string, 'Running' | 'Paused' | 'Error'>>(Object.fromEntries(agents.map((a) => [a.id, a.status])));
   const [sourcePerm, setSourcePerm] = useState<Record<string, string>>(Object.fromEntries(sources.map((s) => [s.id, s.permission])));
@@ -56,7 +62,7 @@ function AdminProvider({ children }: { children: ReactNode }) {
     { time: '1 Dec, 18:05', who: ME, action: 'Forwarded enquiry EBI-ENQ-25860 to lister of EBI-OPP-1004' },
     { time: '1 Dec, 16:41', who: 'R. Editor (demo)', action: 'Qualified advisory request EBI-ENQ-25866; consent recorded' },
   ]);
-  const log = (action: string) => setAudit((a) => [{ time: 'Just now', who: ME, action }, ...a]);
+  const log = (action: string) => setAudit((a) => [{ time: new Date().toTimeString().slice(0, 5) + ' today', who: ME, action }, ...a]);
   const value: AdminState = {
     decisions, decide: (id, d) => { setDecisions((x) => ({ ...x, [id]: d })); log(`${d} review task ${id}`); },
     agentStatus, setAgent: (id, s) => { setAgentStatus((x) => ({ ...x, [id]: s })); log(`${s === 'Paused' ? 'Paused' : 'Resumed'} agent "${agents.find((a) => a.id === id)?.name}"`); },
@@ -74,21 +80,28 @@ function AdminProvider({ children }: { children: ReactNode }) {
 // ---------- Layout ----------
 const SECTIONS: { id: string; label: string; group: string; adm: string }[] = [
   { id: '', label: 'Overview', group: 'Home', adm: 'ADM-01' },
-  { id: 'review', label: 'AI content awaiting approval', group: 'Home', adm: 'ADM-05' },
+  { id: 'workflow', label: 'Agent discovery workflow', group: 'Home', adm: 'ADM-05, FR-SRC-07' },
+  { id: 'review', label: 'AI content approval queue', group: 'Home', adm: 'ADM-05' },
   { id: 'enquiries', label: 'Enquiry inbox', group: 'Home', adm: 'ADM-18' },
-  { id: 'content', label: 'News and content', group: 'Content', adm: 'ADM-03' },
+  { id: 'content', label: 'News management', group: 'Content', adm: 'ADM-03' },
+  { id: 'newsletter', label: 'Newsletter management', group: 'Content', adm: 'ADM-09' },
   { id: 'publishing', label: 'Publishing controls', group: 'Content', adm: 'ADM-17' },
-  { id: 'directory', label: 'Companies and institutions', group: 'Data', adm: 'ADM-04' },
-  { id: 'projects', label: 'Projects and transactions', group: 'Data', adm: 'ADM-04' },
+  { id: 'directory', label: 'Organisations and institutions', group: 'Data', adm: 'ADM-04' },
+  { id: 'projects', label: 'Project tracker', group: 'Data', adm: 'ADM-04' },
+  { id: 'transactions', label: 'Transaction management', group: 'Data', adm: 'ADM-04' },
   { id: 'verification', label: 'Data verification', group: 'Data', adm: 'ADM-19' },
-  { id: 'listings', label: 'Investment listings', group: 'Marketplace', adm: 'ADM-12' },
-  { id: 'requirements', label: 'Investor requirements', group: 'Marketplace', adm: 'ADM-12' },
-  { id: 'sources', label: 'Source management', group: 'AI and sources', adm: 'ADM-07' },
-  { id: 'agents', label: 'AI agent activity', group: 'AI and sources', adm: 'ADM-06' },
+  { id: 'corrections', label: 'Corrections queue', group: 'Data', adm: 'ADM-19, FR-ENQ-08' },
+  { id: 'listings', label: 'Opportunity management', group: 'Marketplace', adm: 'ADM-12' },
+  { id: 'requirements', label: 'Requirements', group: 'Marketplace', adm: 'ADM-12' },
+  { id: 'tenders', label: 'Tender management', group: 'Marketplace', adm: 'ADM-13' },
+  { id: 'sources', label: 'Source registry', group: 'AI and sources', adm: 'ADM-07' },
+  { id: 'agents', label: 'AI agent monitoring', group: 'AI and sources', adm: 'ADM-06' },
+  { id: 'audit', label: 'Audit and change history', group: 'Governance', adm: 'ADM-14, FR-DATA-01' },
 ];
 
+/** AdminProvider sits above the router (see App.tsx) so admin state survives a visit to the portal. */
 export function AdminApp() {
-  return <AdminProvider><AdminLayout /></AdminProvider>;
+  return <AdminLayout />;
 }
 
 function AdminLayout() {
@@ -98,6 +111,8 @@ function AdminLayout() {
   const { decisions } = useAdmin();
   const openTasks = reviewTasks.filter((t) => !decisions[t.id]).length;
   const newEnq = enquiries.filter((e) => e.status === 'New').length;
+  useSyncExternalStore(workflow.subscribe, workflow.version, workflow.version);
+  const pendingWf = workflow.list().filter((b) => b.status === 'Awaiting review').length;
   const current = SECTIONS.find((s) => s.id === sec) ?? SECTIONS[0];
   const groups = [...new Set(SECTIONS.map((s) => s.group))];
   return (
@@ -113,6 +128,7 @@ function AdminLayout() {
                   <span>{s.label}</span>
                   {s.id === 'review' && openTasks > 0 && <b className="count">{openTasks}</b>}
                   {s.id === 'enquiries' && newEnq > 0 && <b className="count">{newEnq}</b>}
+                  {s.id === 'workflow' && pendingWf > 0 && <b className="count">{pendingWf}</b>}
                 </Link>
               ))}
             </div>
@@ -138,7 +154,13 @@ function AdminLayout() {
           {current.id === 'content' && <Content />}
           {current.id === 'publishing' && <Publishing />}
           {current.id === 'directory' && <DirectoryAdmin />}
-          {current.id === 'projects' && <ProjectsAdmin />}
+          {current.id === 'projects' && <ProjectsAdmin key="p" initial="p" />}
+          {current.id === 'transactions' && <ProjectsAdmin key="d" initial="d" />}
+          {current.id === 'workflow' && <WorkflowAdmin />}
+          {current.id === 'newsletter' && <NewsletterAdmin />}
+          {current.id === 'corrections' && <CorrectionsAdmin />}
+          {current.id === 'tenders' && <TendersAdmin />}
+          {current.id === 'audit' && <AuditAdmin />}
           {current.id === 'verification' && <Verification />}
           {current.id === 'listings' && <ListingsAdmin />}
           {current.id === 'requirements' && <RequirementsAdmin />}
@@ -187,6 +209,14 @@ function Overview() {
         <Kpi label="Published in November" value={String(published)} note="Articles and analysis" />
         <Kpi label="Agents running" value={`${Object.values(agentStatus).filter((s) => s === 'Running').length} of ${agents.length}`} />
         <Kpi label="Newsletter sign-ups (7 days)" value="126" note="Demo figure" />
+      </div>
+      <div className="panel panel-pad wf-cta">
+        <div>
+          <div className="kicker">End-to-end demonstration</div>
+          <h2 style={{ fontSize: 17, margin: '2px 0 4px' }}>From an announcement to the portal and the newsletter</h2>
+          <p className="small muted" style={{ margin: 0 }}>Run the news agent (simulation). It discovers an expansion announcement, drafts an article, proposes a project, matches the operator and proposes profile updates. You approve, edit or reject each change, then apply it.</p>
+        </div>
+        <Link to="/admin/workflow" className="btn btn-accent">{workflow.list().length ? 'Open the workflow' : 'Run news agent (simulation)'}</Link>
       </div>
       {overdue.length > 0 && (
         <div className="notice" style={{ background: 'var(--bad-soft)', borderColor: '#f3b8b2', color: 'var(--bad)' }}>
@@ -349,12 +379,24 @@ function Enquiries() {
                 {open === e.ref && (
                   <tr><td colSpan={8} style={{ background: '#f8f9fb' }}>
                     <div className="grid" style={{ gap: 14 }}>
-                      <div className="c7"><div className="small muted">Message</div><p style={{ whiteSpace: 'pre-line' }}>{e.message}</p><div className="small muted">{e.role} · {e.email}</div></div>
+                      <div className="c7">
+                        <div className="small muted">Message</div><p style={{ whiteSpace: 'pre-line' }}>{e.message}</p><div className="small muted">{e.role} · {e.email}</div>
+                        {Object.keys(e.fields).length > 0 && (<>
+                          <div className="small muted" style={{ marginTop: 10 }}>Structured fields</div>
+                          <table className="data metrics"><tbody>{Object.entries(e.fields).map(([k, v]) => <tr key={k}><th scope="row" className="ref">{k}</th><td>{v}</td></tr>)}</tbody></table>
+                        </>)}
+                        <div className="small muted" style={{ marginTop: 10 }}>Consent record ({e.consents.wordingVersion}, recorded {e.consents.recordedAt.replace('T', ' ')})</div>
+                        <div className="chips" style={{ marginTop: 4 }}>
+                          <Tag tone={e.consents.dataProcessing ? 'good' : 'bad'}>{e.consents.dataProcessing ? '✓' : '✕'} Data processing</Tag>
+                          <Tag tone={e.consents.thirdPartyReferral ? 'good' : 'plain'}>{e.consents.thirdPartyReferral ? '✓' : '✕'} Third-party referral</Tag>
+                          <Tag tone={e.consents.newsletter ? 'good' : 'plain'}>{e.consents.newsletter ? '✓' : '✕'} Newsletter</Tag>
+                        </div>
+                      </div>
                       <div className="c5" style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
                         <div className="small muted">Route to {e.routedTo && <>· currently <b>{e.routedTo}</b></>}</div>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                           {['Lister', 'Olmec deal team', 'Editorial', 'Olmec advisory (with consent)'].map((r) => (
-                            <button key={r} className="btn btn-ghost btn-sm" onClick={() => upd(e.ref, { routedTo: r, status: 'Forwarded' }, `Forwarded to ${r}`)}>{r}</button>
+                            <button key={r} className="btn btn-ghost btn-sm" disabled={(r === 'Olmec advisory (with consent)' || r === 'Lister') && !e.consents.thirdPartyReferral} title={!e.consents.thirdPartyReferral ? 'No third-party referral consent recorded' : undefined} onClick={() => upd(e.ref, { routedTo: r, status: 'Forwarded' }, `Forwarded to ${r}`)}>{r}</button>
                           ))}
                         </div>
                         <div className="small muted">Reply templates: acknowledgement, request more information, introduction, decline.</div>
@@ -446,17 +488,25 @@ function DirectoryAdmin() {
   const { verified, verify } = useAdmin();
   const [tab, setTab] = useState<'org' | 'inst'>('org');
   const [q, setQ] = useState('');
+  const [hist, setHist] = useState<string | null>(null);
+  const histOrg = organisations.find((o) => o.id === hist);
   return (
     <div className="admin-stack">
       <div className="tabs"><button aria-selected={tab === 'org'} onClick={() => setTab('org')}>Organisations ({organisations.length})</button><button aria-selected={tab === 'inst'} onClick={() => setTab('inst')}>Institutions ({institutions.length})</button></div>
       <div className="filters"><label className="grow">Search<input value={q} onChange={(e) => setQ(e.target.value)} /></label><DemoButton label="Add record" /><DemoButton label="Merge duplicates" ghost /></div>
+      {tab === 'org' && histOrg && (
+        <Panel title={`Field history and sources: ${histOrg.name} (${histOrg.id})`} action={<Link to={`/org/${histOrg.slug}?tab=fields`} className="small"><b>Open public profile →</b></Link>}>
+          <FieldHistoryTable entityId={histOrg.id} facts={keyFactsWithProvenance(histOrg)} />
+        </Panel>
+      )}
       {tab === 'org' ? (
         <DataTable rows={organisations.filter((o) => o.name.toLowerCase().includes(q.toLowerCase()))} rowKey={(o) => o.slug} initialSort={{ key: 'ver', dir: 1 }} columns={[
           { key: 'n', label: 'Organisation', sort: (o) => o.name, render: (o) => <><Link to={`/org/${o.slug}`} className="title">{o.name}</Link><div className="sub">{o.types.join(', ')} · {countryShort(o.country)}</div></> },
           { key: 'c', label: 'Completeness', num: true, sort: (o) => o.completeness, render: (o) => `${o.completeness}%` },
           { key: 'cl', label: 'Claimed', render: (o) => (o.claimed ? <Tag tone="good">Claimed</Tag> : <Tag tone="plain">No</Tag>) },
           { key: 'ver', label: 'Last verified', sort: (o) => verified[o.slug] ?? o.lastVerified, render: (o) => <VerifiedCell date={verified[o.slug] ?? o.lastVerified} /> },
-          { key: 'a', label: '', render: (o) => <button className="btn btn-ghost btn-sm" disabled={!!verified[o.slug]} onClick={() => verify(o.slug)}>{verified[o.slug] ? 'Verified ✓' : 'Mark verified'}</button> },
+          { key: 'id', label: 'ID', render: (o) => <span className="ref">{o.id}</span> },
+          { key: 'a', label: '', render: (o) => <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><button className="btn btn-ghost btn-sm" onClick={() => setHist(hist === o.id ? null : o.id)}>{hist === o.id ? 'Hide history' : `History (${fieldHistory.filter((v) => v.entityId === o.id).length})`}</button><button className="btn btn-ghost btn-sm" disabled={!!verified[o.slug]} onClick={() => verify(o.slug)}>{verified[o.slug] ? 'Verified ✓' : 'Mark verified'}</button></div> },
         ]} />
       ) : (
         <DataTable rows={institutions.filter((o) => o.name.toLowerCase().includes(q.toLowerCase()))} rowKey={(i) => i.slug} columns={[
@@ -465,6 +515,7 @@ function DirectoryAdmin() {
           { key: 'e', label: 'Enrolment', num: true, render: (i) => <>{fmtNum(i.enrolment)} <Conf c={i.confidence} /></> },
           { key: 'v', label: 'Last verified', render: (i) => <VerifiedCell date={i.lastVerified} /> },
           { key: 'p', label: 'From project', render: (i) => (i.projectSlug ? <Link to={`/projects/${i.projectSlug}`}>Yes</Link> : '—') },
+          { key: 'h', label: 'Field versions', num: true, render: (i) => fieldHistory.filter((v) => v.entityId === i.id).length },
         ]} />
       )}
     </div>
@@ -477,12 +528,13 @@ function VerifiedCell({ date }: { date: string }) {
 
 // ---------- Projects and transactions (ADM-04) ----------
 const ALL_STATUSES: ProjectStatus[] = ['Announced', 'Planning approved', 'Under construction', 'Opening announced', 'Opened', 'Delayed', 'Cancelled'];
-function ProjectsAdmin() {
+function ProjectsAdmin({ initial }: { initial: 'p' | 'd' }) {
   const { projStatus, setProj } = useAdmin();
+  useSyncExternalStore(workflow.subscribe, workflow.version, workflow.version);
   const [edit, setEdit] = useState<string | null>(null);
   const [next, setNext] = useState<ProjectStatus>('Under construction');
   const [src, setSrc] = useState('');
-  const [tab, setTab] = useState<'p' | 'd'>('p');
+  const [tab, setTab] = useState<'p' | 'd'>(initial);
   return (
     <div className="admin-stack">
       <div className="tabs"><button aria-selected={tab === 'p'} onClick={() => setTab('p')}>Projects ({projects.length})</button><button aria-selected={tab === 'd'} onClick={() => setTab('d')}>Transactions ({deals.length})</button></div>
@@ -672,6 +724,173 @@ function AgentsAdmin() {
           <tbody>{logRows.map((l, i) => <tr key={i}><td className="nowrap">{l.time}</td><td className="nowrap">{l.agent}</td><td><Tag tone={l.level === 'error' ? 'bad' : l.level === 'warn' ? 'warn' : 'plain'}>{l.level}</Tag> {l.event}</td></tr>)}</tbody>
         </table>
       </Panel>
+    </div>
+  );
+}
+
+// ---------- Newsletter management (ADM-09, FR-NL-01–04) ----------
+function NewsletterAdmin() {
+  const { subscribers } = useStore();
+  const { log } = useAdmin();
+  useSyncExternalStore(workflow.subscribe, workflow.version, workflow.version);
+  const issue = nextIssue();
+  const [excluded, setExcluded] = useState<string[]>([]);
+  const [state, setState] = useState<'Draft' | 'Approved' | 'Scheduled'>('Draft');
+  const stories = issue.stories.filter((a) => !excluded.includes(a.slug));
+  return (
+    <div className="admin-stack">
+      <div className="kpis">
+        <Kpi label="Subscribers (this session)" value={String(subscribers.length)} note={`${subscribers.filter((s) => s.status === 'Pending confirmation').length} pending double opt-in`} />
+        <Kpi label="Stories queued" value={String(stories.length)} note="Approved news from the last 7 days" />
+        <Kpi label="New or updated projects" value={String(issue.newProjects.length)} note="Last 14 days" />
+        <Kpi label="Issue status" value={state} note={`Monday ${fmtDate(issue.date)}, 07:00 GST`} />
+      </div>
+      <div className="grid">
+        <div className="c7">
+          <Panel title={`Next issue: ${fmtDate(issue.date)}`} action={
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button className="btn btn-ghost btn-sm" disabled={state !== 'Draft'} onClick={() => { setState('Approved'); log(`Approved newsletter issue of ${issue.date} (${stories.length} stories)`); }}>Approve content</button>
+              <button className="btn btn-accent btn-sm" disabled={state !== 'Approved'} onClick={() => { setState('Scheduled'); log(`Scheduled newsletter issue of ${issue.date} for 07:00 GST (simulation: nothing is sent)`); }}>Schedule send</button>
+            </div>
+          }>
+            <div className="nl-preview">
+              <div className="nl-mast">The EduBI Weekly · {fmtDate(issue.date)} <span className="small">Preview · demonstration</span></div>
+              <h3>Top stories</h3>
+              <ul className="rel-list">
+                {issue.stories.map((a) => (
+                  <li key={a.slug} style={{ opacity: excluded.includes(a.slug) ? 0.45 : 1 }}>
+                    <span><Link to={articleHref(a.slug)}><b>{a.headline}</b></Link>{a.newsletterReady && <> <Tag tone="accent">From agent workflow</Tag></>}<div className="meta">{fmtDate(a.date)} · {a.topic}</div></span>
+                    {state === 'Draft' && <button className="btn btn-ghost btn-sm" onClick={() => setExcluded((x) => (x.includes(a.slug) ? x.filter((y) => y !== a.slug) : [...x, a.slug]))}>{excluded.includes(a.slug) ? 'Include' : 'Exclude'}</button>}
+                  </li>
+                ))}
+              </ul>
+              <h3>New and updated projects</h3>
+              <ul className="rel-list">{issue.newProjects.slice(0, 5).map((p) => <li key={p.id}><Link to={`/projects/${p.slug}`}>{p.name}</Link><ProjectStatusTag s={p.status} /></li>)}</ul>
+              <h3>New opportunities</h3>
+              <ul className="rel-list">{issue.newOpps.slice(0, 4).map((l) => <li key={l.ref}><Link to={`/opportunities/${l.ref}`}>{l.title}</Link><span className="ref">{l.ref}</span></li>)}{!issue.newOpps.length && <li className="muted small">None in the last 14 days.</li>}</ul>
+              <h3>Tenders closing soon</h3>
+              <ul className="rel-list">{issue.openTenders.map((t) => <li key={t.id}><Link to={`/opportunities/tenders/${t.slug}`}>{t.title}</Link><span className="small nowrap">{fmtDate(t.deadline)}</span></li>)}</ul>
+            </div>
+          </Panel>
+        </div>
+        <div className="c5">
+          <Panel title="Subscribers and consent records">
+            <table className="data stack">
+              <thead><tr><th>Email</th><th>Markets</th><th>Source</th><th>Consent</th><th>Status</th></tr></thead>
+              <tbody>{subscribers.map((s) => (
+                <tr key={s.email}>
+                  <td data-l="Email" className="small">{s.email}{s.orgType && <div className="sub">{s.orgType}</div>}</td>
+                  <td data-l="Markets" className="small">{s.markets.join(', ') || 'All'}</td>
+                  <td data-l="Source" className="small">{s.source}</td>
+                  <td data-l="Consent" className="small nowrap">{s.consentAt.replace('T', ' ')}</td>
+                  <td data-l="Status"><Tag tone={s.status === 'Confirmed' ? 'good' : 'warn'}>{s.status}</Tag></td>
+                </tr>
+              ))}</tbody>
+            </table>
+            <p className="small muted" style={{ marginBottom: 0 }}>Sign-ups from the homepage, the newsletter page and enquiry forms (when the newsletter box is ticked) appear here. Sending is simulated.</p>
+          </Panel>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Corrections queue (ADM-19, FR-ENQ-08) ----------
+function CorrectionsAdmin() {
+  const { enquiries, updateEnquiry } = useStore();
+  const { log, verified } = useAdmin();
+  const [done, setDone] = useState<Record<string, string>>({});
+  const corrections = enquiries.filter((e) => e.type === 'Correction or takedown');
+  const stale = organisations.filter((o) => daysSince(verified[o.slug] ?? o.lastVerified) > 180);
+  const decide = (ref: string, d: string) => { setDone((x) => ({ ...x, [ref]: d })); updateEnquiry(ref, { status: 'Closed', owner: ME }); log(`${d} correction ${ref}`); };
+  return (
+    <div className="admin-stack">
+      <div className="notice small">Corrections from readers and organisations, and records whose verification is overdue. Accepting a correction creates a new field version with the reader’s evidence as the source; the old value stays in the history.</div>
+      <Panel title={`Reader and organisation corrections (${corrections.length})`}>
+        <table className="data stack">
+          <thead><tr><th>Ref</th><th>From</th><th>Page</th><th>Requested change</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {corrections.map((e) => (
+              <tr key={e.ref}>
+                <td data-l="Ref"><span className="ref">{e.ref}</span></td>
+                <td data-l="From"><b>{e.name}</b><div className="sub">{e.organisation}</div></td>
+                <td data-l="Page" className="small">{e.related?.startsWith('/') ? <Link to={e.related}>{e.related}</Link> : e.related ?? '—'}</td>
+                <td data-l="Requested change" className="small">{e.message}</td>
+                <td data-l="Status">{done[e.ref] ? <Tag tone={done[e.ref] === 'Accepted' ? 'good' : 'plain'}>{done[e.ref]}</Tag> : <StatusTag s={e.status} />}</td>
+                <td>{!done[e.ref] && e.status !== 'Closed' ? <div style={{ display: 'flex', gap: 6 }}><button className="btn btn-accent btn-sm" onClick={() => decide(e.ref, 'Accepted')}>Accept</button><button className="btn btn-ghost btn-sm" onClick={() => decide(e.ref, 'Declined')}>Decline</button></div> : <span className="small muted">Resolved</span>}</td>
+              </tr>
+            ))}
+            {!corrections.length && <tr><td colSpan={6} className="muted">No corrections. Submit one from any page with “Report a correction”.</td></tr>}
+          </tbody>
+        </table>
+      </Panel>
+      <Panel title={`Verification overdue (${stale.length})`} action={<Link to="/admin/verification" className="small"><b>Verification dashboard →</b></Link>}>
+        <ul className="rel-list">{stale.map((o) => <li key={o.id}><Link to={`/org/${o.slug}`}>{o.name}</Link><VerifiedCell date={verified[o.slug] ?? o.lastVerified} /></li>)}{!stale.length && <li className="muted small">Nothing overdue.</li>}</ul>
+      </Panel>
+    </div>
+  );
+}
+
+// ---------- Tender management (ADM-13) ----------
+function TendersAdmin() {
+  const { log } = useAdmin();
+  const [status, setStatus] = useState<Record<string, string>>({});
+  const [featured, setFeatured] = useState<Record<string, boolean>>({});
+  return (
+    <div className="admin-stack">
+      <div className="notice small">Tenders are curated: the tender agent proposes candidates (see the approval queue); editors publish selected ones and keep deadlines current. Tenders past their deadline close automatically.</div>
+      <DataTable rows={tenders} rowKey={(t) => t.id} initialSort={{ key: 'dl', dir: 1 }} columns={[
+        { key: 't', label: 'Tender', sort: (t) => t.title, render: (t) => <><span className="ref">{t.id}</span><div><Link to={`/opportunities/tenders/${t.slug}`} className="title">{t.title}</Link></div><div className="sub">{t.issuer} · {countryShort(t.country)} · {t.category}</div></> },
+        { key: 'p', label: 'Published', sort: (t) => t.published, render: (t) => <span className="nowrap small">{fmtDate(t.published)}</span> },
+        { key: 'dl', label: 'Deadline', sort: (t) => t.deadline, render: (t) => { const d = daysUntil(t.deadline); return <span className="nowrap small">{fmtDate(t.deadline)} <b style={{ color: d <= 14 && d >= 0 ? 'var(--bad)' : undefined }}>({d}d)</b></span>; } },
+        { key: 'v', label: 'Est. value', render: (t) => <span className="small">{t.estValue ?? '—'}</span> },
+        { key: 's', label: 'Status', render: (t) => (
+          <select className="mini" value={status[t.id] ?? t.status} onChange={(e) => { setStatus((x) => ({ ...x, [t.id]: e.target.value })); log(`Set tender ${t.id} status to ${e.target.value}`); }}>
+            {['Open', 'Closing soon', 'Closed', 'Awarded'].map((s) => <option key={s}>{s}</option>)}
+          </select>
+        ) },
+        { key: 'f', label: 'Newsletter', render: (t) => <button className="chip" aria-pressed={!!featured[t.id]} onClick={() => { setFeatured((x) => ({ ...x, [t.id]: !x[t.id] })); log(`${featured[t.id] ? 'Removed' : 'Featured'} tender ${t.id} ${featured[t.id] ? 'from' : 'in'} the newsletter`); }}>{featured[t.id] ? 'Featured ✓' : 'Feature'}</button> },
+      ]} />
+    </div>
+  );
+}
+
+// ---------- Audit and change history (ADM-14, FR-DATA-01) ----------
+function AuditAdmin() {
+  const { audit } = useAdmin();
+  useSyncExternalStore(workflow.subscribe, workflow.version, workflow.version);
+  const [kind, setKind] = useState('');
+  const [q, setQ] = useState('');
+  const entName = (id: string) => organisations.find((o) => o.id === id || o.slug === id)?.name ?? institutions.find((i) => i.id === id || i.slug === id)?.name ?? id;
+  const rows = [
+    ...audit.map((a, i) => ({ key: `a${i}`, when: a.time, sortKey: `9999-${String(10000 - i).padStart(5, '0')}`, type: 'Admin action', who: a.who, what: a.action, source: '—' })),
+    ...fieldHistory.map((v, i) => ({ key: `f${i}`, when: fmtDate(v.validFrom), sortKey: v.validFrom, type: 'Field version', who: v.acceptedBy, what: `${entName(v.entityId)} (${v.entityId}): ${v.field} = “${v.value}”${v.validTo ? ` (superseded ${fmtDate(v.validTo)})` : ' (current)'}`, source: sourceName(v.sourceId) })),
+    ...changeEvents.map((c) => ({ key: c.id, when: fmtDate(c.date), sortKey: c.date, type: 'Business event', who: 'Editorial (demo)', what: `${c.id} · ${entName(c.entity.id)}: ${c.type}. ${c.text}`, source: sourceName(c.sourceId) })),
+    ...projects.flatMap((p) => p.history.map((h, i) => ({ key: `${p.id}-${i}`, when: fmtDate(h.date), sortKey: h.date, type: 'Project status', who: 'Editorial (demo)', what: `${p.id} ${p.name}: ${h.status}`, source: sourceName(h.sourceId) }))),
+  ].filter((r) => (!kind || r.type === kind) && (!q || r.what.toLowerCase().includes(q.toLowerCase())))
+    .sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+  return (
+    <div className="admin-stack">
+      <div className="notice small">One chronological record of what changed, who accepted it and on what source. Values are versioned, never overwritten, so any record can be shown as it was on a past date.</div>
+      <div className="filters">
+        <label>Type<select value={kind} onChange={(e) => setKind(e.target.value)}><option value="">All</option>{['Admin action', 'Field version', 'Business event', 'Project status'].map((k) => <option key={k}>{k}</option>)}</select></label>
+        <label className="grow">Search<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Record name, ID or field" /></label>
+        <span className="small muted" style={{ alignSelf: 'flex-end', paddingBottom: 6 }}>{rows.length} entries</span>
+      </div>
+      <div className="table-wrap panel">
+        <table className="data stack">
+          <thead><tr><th>When</th><th>Type</th><th>Change</th><th>Accepted by</th><th>Source</th></tr></thead>
+          <tbody>{rows.slice(0, 150).map((r) => (
+            <tr key={r.key}>
+              <td data-l="When" className="nowrap small">{r.when}</td>
+              <td data-l="Type"><Tag tone={r.type === 'Admin action' ? 'accent' : r.type === 'Field version' ? 'info' : 'plain'}>{r.type}</Tag></td>
+              <td data-l="Change" className="small">{r.what}</td>
+              <td data-l="Accepted by" className="small nowrap">{r.who}</td>
+              <td data-l="Source" className="small">{r.source}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
     </div>
   );
 }

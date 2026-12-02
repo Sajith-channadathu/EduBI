@@ -3,7 +3,7 @@ import { RouterProvider, useRoute } from '@/lib/router';
 import { StoreProvider } from '@/lib/store';
 import { Shell } from '@/components/Shell';
 import { Home } from './Home';
-import { AdminApp } from './admin/Admin';
+import { AdminApp, AdminProvider } from './admin/Admin';
 import { ArticleView, InterviewsIndex, NewsIndex, NotFound } from './news';
 import { DealDetail, DealsIndex, ProjectDetail, ProjectsIndex } from './projects-deals';
 import {
@@ -56,7 +56,7 @@ export function App() {
   return (
     <StoreProvider>
       <RouterProvider>
-        <Frame />
+        <AdminProvider><Frame /></AdminProvider>
       </RouterProvider>
     </StoreProvider>
   );

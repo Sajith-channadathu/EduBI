@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useRoute } from '@/lib/router';
 import { useStore } from '@/lib/store';
 import { articleHref, getOrg } from '@/lib/graph';
-import { articles } from '@/lib/repo';
+import { nextIssue } from '@/lib/newsletter';
 import { validateNewsletter } from '@/lib/validation';
 import { fmtDate } from '@/lib/format';
 import { Crumbs, DemoNote, Tag } from '@/components/ui';
@@ -122,7 +122,7 @@ export function NewsletterPage() {
     addSubscriber({ email: email.trim(), orgType: orgType || undefined, markets: prefs, source: 'Newsletter page' });
     setDone(true);
   };
-  const ready = articles.filter((a) => a.newsletterReady).sort((x, y) => y.date.localeCompare(x.date));
+  const ready = nextIssue().stories;
   return (
     <div className="page"><div className="wrap">
       <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Newsletter' }]} />
@@ -147,7 +147,7 @@ export function NewsletterPage() {
           )}
         </div>
         <aside className="c5">
-          {ready.length > 0 && <SideBox title="Queued for the next issue"><ul className="rel-list">{ready.slice(0, 5).map((x) => <li key={x.slug} style={{ display: 'block' }}><Link to={articleHref(x.slug)}><b>{x.headline}</b></Link><div className="meta">{fmtDate(x.date)}</div></li>)}</ul></SideBox>}
+          {ready.length > 0 && <SideBox title="Queued for the next issue (Mon 7 Dec)"><ul className="rel-list">{ready.slice(0, 5).map((x) => <li key={x.slug} style={{ display: 'block' }}><Link to={articleHref(x.slug)}><b>{x.headline}</b></Link><div className="meta">{fmtDate(x.date)}</div></li>)}</ul></SideBox>}
           <SideBox title="Recent issues (demonstration)">
             <ul className="rel-list">{ISSUES.map((i) => <li key={i.date} style={{ display: 'block' }}><b>{i.title}</b><div className="meta">{fmtDate(i.date)} · {i.items} items</div></li>)}</ul>
           </SideBox>

@@ -2,7 +2,7 @@
 
 Scope: the Stage 2 review items A to G. The existing design, source code and PRD v1.1 were kept. Requirement IDs refer to PRD v1.1. Everything still runs on fictional, labelled demonstration data, with no database, external APIs, payments, authentication or public deployment.
 
-Commits: `342dd3c` (A, B, C, E, F) and `2d33b7d` (D, G), plus a final commit for fixes, docs and the review pack.
+Commits: `342dd3c` (A, B, C, E, F) and `2d33b7d` (D, G), plus `391428d` (fixes, docs and the e2e scripts).
 
 ## A. Homepage hierarchy and mobile
 

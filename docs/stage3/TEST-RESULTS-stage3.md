@@ -1,6 +1,6 @@
 # Stage 3 test results
 
-Run on 2 December 2026 against commit-in-progress after `2d33b7d`.
+Run on 2 December 2026 against commit `391428d` (the tests and flows were re-run after the last code change; this commit only adds documentation on top).
 
 ## Summary
 

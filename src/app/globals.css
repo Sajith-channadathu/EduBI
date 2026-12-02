@@ -125,7 +125,7 @@ main { min-height: 60vh; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .panel-pad { padding: 18px 20px; }
 .section { margin-top: 28px; }
-.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid var(--navy-900); }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid var(--navy-900); }
 .sec-head h2 { font-size: 18px; font-weight: 700; color: var(--navy-900); }
 .sec-head .more { font-size: 13px; font-weight: 600; color: var(--accent-ink); white-space: nowrap; }
 .sec-head .more:hover { text-decoration: underline; }

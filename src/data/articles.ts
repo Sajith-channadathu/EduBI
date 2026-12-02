@@ -10,7 +10,7 @@ const tnd = (id: string): EntityRef => ({ kind: 'tender', id });
 export const articles: Article[] = [
   // ---- News ----
   {
-    slug: 'nakhla-starts-construction-riyadh-north', type: 'news', featured: true,
+    id: 'ART-000001', slug: 'nakhla-starts-construction-riyadh-north', type: 'news', featured: true,
     headline: 'Nakhla Education Group starts construction of 2,400-seat British school in Riyadh North',
     standfirst: 'The school is the first of two education plots in the Riyadh North community. Its developer is now looking for a second operator.',
     body: [
@@ -25,7 +25,7 @@ export const articles: Article[] = [
     sourceIds: ['src-nakhla-ir', 'src-sa-reg'], aiAssisted: true, readMinutes: 3,
   },
   {
-    slug: 'sandline-to-acquire-corniche-learning', type: 'news', featured: true,
+    id: 'ART-000002', slug: 'sandline-to-acquire-corniche-learning', type: 'news', featured: true,
     headline: 'Sandline Schools agrees to buy Abu Dhabi nursery operator Corniche Learning for AED 310m',
     standfirst: 'The deal gives the Dubai K-12 operator an early-years platform with four nurseries under construction.',
     body: [
@@ -39,7 +39,7 @@ export const articles: Article[] = [
     sourceIds: ['src-sandline-ir'], aiAssisted: true, readMinutes: 2,
   },
   {
-    slug: 'calderbrook-riyadh-planning-approval', type: 'news', featured: true,
+    id: 'ART-000003', slug: 'calderbrook-riyadh-planning-approval', type: 'news', featured: true,
     headline: 'Calderbrook University wins planning approval for 2,500-student Riyadh campus',
     standfirst: 'The UK university\'s second regional campus will focus on engineering, computing and business.',
     body: [
@@ -52,7 +52,7 @@ export const articles: Article[] = [
     sourceIds: ['src-sa-reg'], aiAssisted: false, readMinutes: 2,
   },
   {
-    slug: 'ksa-ppp-phase-3-launched', type: 'news',
+    id: 'ART-000004', slug: 'ksa-ppp-phase-3-launched', type: 'news',
     headline: 'Saudi Arabia opens pre-qualification for third school PPP package of 30 schools',
     standfirst: 'Consortia have until 28 January to pre-qualify for the availability-based programme.',
     body: [
@@ -64,7 +64,7 @@ export const articles: Article[] = [
     mentions: [tnd('ksa-ppp-schools-phase-3'), lst('EBI-OPP-1012')], sourceIds: ['src-sa-ppp'], aiAssisted: true, readMinutes: 2,
   },
   {
-    slug: 'rimal-crest-seeks-operator-valley', type: 'news',
+    id: 'ART-000005', slug: 'rimal-crest-seeks-operator-valley', type: 'news',
     headline: 'Rimal Crest reserves school plot in new Dubai community and seeks operator',
     standfirst: 'The 22,000 m² plot could house a 2,000-seat school by 2028.',
     body: [
@@ -76,7 +76,7 @@ export const articles: Article[] = [
     sourceIds: ['src-gulf-biz'], aiAssisted: true, readMinutes: 1,
   },
   {
-    slug: 'wadi-noor-makkah-road-delayed', type: 'news',
+    id: 'ART-000006', slug: 'wadi-noor-makkah-road-delayed', type: 'news',
     headline: 'Wadi Noor delays opening of Makkah Road campus to 2027',
     standfirst: 'The operator, majority owned by Azure Dune Holdings since June, changed its main contractor.',
     body: [
@@ -88,7 +88,7 @@ export const articles: Article[] = [
     sourceIds: ['src-arab-markets'], aiAssisted: true, readMinutes: 1,
   },
   {
-    slug: 'oryx-harbourview-qatar-jv', type: 'news',
+    id: 'ART-000007', slug: 'oryx-harbourview-qatar-jv', type: 'news',
     headline: 'Oryx Gate and Harbourview Academies form JV to open American schools in Qatar',
     standfirst: 'The first school, in Doha West, is planned for 2028.',
     body: [
@@ -100,7 +100,7 @@ export const articles: Article[] = [
     sourceIds: ['src-gulf-biz'], aiAssisted: true, readMinutes: 1,
   },
   {
-    slug: 'qalam-labs-series-b', type: 'news',
+    id: 'ART-000008', slug: 'qalam-labs-series-b', type: 'news',
     headline: 'Riyadh EdTech Qalam Labs raises USD 22m to expand into the UAE and Egypt',
     standfirst: 'Mirqab Ventures led the Series B round.',
     body: [
@@ -111,7 +111,7 @@ export const articles: Article[] = [
     mentions: [org('qalam-labs'), org('mirqab-ventures'), deal('qalam-series-b'), lst('EBI-OPP-1013')], sourceIds: ['src-arab-markets'], aiAssisted: true, readMinutes: 1,
   },
   {
-    slug: 'cape-meridian-completes-lagoon', type: 'news',
+    id: 'ART-000009', slug: 'cape-meridian-completes-lagoon', type: 'news',
     headline: 'Cape Meridian completes acquisition of 51% of Lagos school group',
     standfirst: 'The South African group\'s first deal outside southern Africa.',
     body: ['Cape Meridian Education has completed the purchase of 51% of Lagoon Learning Group, which runs three affordable private schools in Lagos, for NGN 18 billion (about USD 12 million).'],
@@ -119,7 +119,7 @@ export const articles: Article[] = [
     mentions: [org('cape-meridian-education'), org('lagoon-learning-group'), deal('cape-meridian-lagoon')], sourceIds: ['src-afr-edu'], aiAssisted: true, readMinutes: 1,
   },
   {
-    slug: 'atlas-horizon-rabat-works', type: 'news',
+    id: 'ART-000010', slug: 'atlas-horizon-rabat-works', type: 'news',
     headline: 'Atlas Horizon starts work on second Moroccan campus in Rabat',
     standfirst: 'The 1,100-seat school is part-funded by Baobab Crest Partners.',
     body: ['Atlas Horizon Schools has started construction of its Rabat campus, due to open in 2027. Baobab Crest Partners took a 30% stake in the group in February.'],
@@ -127,7 +127,7 @@ export const articles: Article[] = [
     mentions: [org('atlas-horizon-schools'), prj('atlas-horizon-rabat'), org('baobab-crest-partners'), deal('baobab-atlas-horizon')], sourceIds: ['src-afr-edu'], aiAssisted: true, readMinutes: 1,
   },
   {
-    slug: 'nile-crescent-azure-dune-stake', type: 'news',
+    id: 'ART-000011', slug: 'nile-crescent-azure-dune-stake', type: 'news',
     headline: 'Azure Dune Holdings takes 25% of Cairo\'s Nile Crescent University',
     standfirst: 'The Saudi holding company\'s second education investment this year.',
     body: ['Azure Dune Holdings has acquired a 25% stake in Nile Crescent University for EGP 1.9 billion. The funds will go to a new health sciences faculty.'],
@@ -135,7 +135,7 @@ export const articles: Article[] = [
     mentions: [org('azure-dune-holdings'), org('nile-crescent-university'), deal('azure-dune-nile-crescent')], sourceIds: ['src-afr-edu'], aiAssisted: true, readMinutes: 1,
   },
   {
-    slug: 'savanna-bridge-raises-8m', type: 'news',
+    id: 'ART-000012', slug: 'savanna-bridge-raises-8m', type: 'news',
     headline: 'Savanna Bridge Education raises USD 8.5m for Nairobi and Kampala schools',
     standfirst: 'Baobab Crest Partners led the round.',
     body: ['Kenyan school operator Savanna Bridge Education has raised USD 8.5 million to open two schools. The company is also seeking a joint-venture partner for further expansion.'],
@@ -143,7 +143,7 @@ export const articles: Article[] = [
     mentions: [org('savanna-bridge-education'), org('baobab-crest-partners'), deal('savanna-bridge-funding'), lst('EBI-OPP-1009')], sourceIds: ['src-afr-edu'], aiAssisted: true, readMinutes: 1,
   },
   {
-    slug: 'oman-muscat-ppp-eoi', type: 'news',
+    id: 'ART-000013', slug: 'oman-muscat-ppp-eoi', type: 'news',
     headline: 'Oman invites expressions of interest for six-school PPP in Muscat',
     standfirst: 'The package would add about 7,200 public school places by 2029.',
     body: ['A demo Omani partnership office has invited expressions of interest for a PPP to design, build, finance and maintain six schools in Muscat Governorate. The deadline is 20 February 2027.'],
@@ -151,7 +151,7 @@ export const articles: Article[] = [
     mentions: [prj('muscat-ppp-schools'), tnd('om-muscat-ppp-schools'), org('falaj-learning')], sourceIds: ['src-gulf-biz'], aiAssisted: true, readMinutes: 1,
   },
   {
-    slug: 'cape-meridian-stellenbosch-opening', type: 'news',
+    id: 'ART-000014', slug: 'cape-meridian-stellenbosch-opening', type: 'news',
     headline: 'Cape Meridian sets 2027 opening for Stellenbosch teaching block',
     standfirst: 'The expansion adds 800 student places.',
     body: ['Cape Meridian Education says its new Stellenbosch teaching block will open for the 2027 academic year.'],
@@ -159,7 +159,7 @@ export const articles: Article[] = [
     mentions: [org('cape-meridian-education'), prj('cape-meridian-stellenbosch')], sourceIds: ['src-afr-edu'], aiAssisted: true, readMinutes: 1,
   },
   {
-    slug: 'sandline-creek-harbour-first-year', type: 'feature',
+    id: 'ART-000015', slug: 'sandline-creek-harbour-first-year', type: 'feature',
     headline: 'One year on: how a new Dubai school filled 740 seats',
     standfirst: 'Sandline\'s Creek Harbour campus shows how community schools ramp up, and what investors should expect in years one to three.',
     body: [
@@ -174,7 +174,7 @@ export const articles: Article[] = [
 
   // ---- Market intelligence (FR-INT-14) ----
   {
-    slug: 'uae-k12-consolidation-2026', type: 'intelligence', featured: true,
+    id: 'ART-000016', slug: 'uae-k12-consolidation-2026', type: 'intelligence', featured: true,
     headline: 'UAE K-12 consolidation: what 2026\'s deals tell us',
     standfirst: 'Operators are buying into early years and developers are offering build-to-suit leases. A data story from the EduBI transactions database.',
     body: [
@@ -187,7 +187,7 @@ export const articles: Article[] = [
     mentions: [deal('sandline-acquires-corniche'), org('sandline-schools'), org('rimal-crest-developments'), lst('EBI-OPP-1003')], sourceIds: ['src-ae-reg'], aiAssisted: true, readMinutes: 6,
   },
   {
-    slug: 'ksa-private-schools-primer', type: 'intelligence',
+    id: 'ART-000017', slug: 'ksa-private-schools-primer', type: 'intelligence',
     headline: 'Saudi Arabia private schools: a country primer for investors',
     standfirst: 'Licensing, curricula, fee levels and where the new seats are being built.',
     body: [
@@ -199,7 +199,7 @@ export const articles: Article[] = [
     mentions: [prj('nakhla-british-school-riyadh-north'), tnd('ksa-ppp-schools-phase-3'), org('nakhla-education'), org('wadi-noor-schools')], sourceIds: ['src-sa-reg'], aiAssisted: true, readMinutes: 8,
   },
   {
-    slug: 'gcc-school-pipeline-2027-2029', type: 'intelligence',
+    id: 'ART-000018', slug: 'gcc-school-pipeline-2027-2029', type: 'intelligence',
     headline: 'The GCC school pipeline, 2027 to 2029',
     standfirst: 'About 25,000 seats are announced or under construction across the projects EduBI tracks.',
     body: [
@@ -210,7 +210,7 @@ export const articles: Article[] = [
     mentions: [prj('nakhla-british-school-riyadh-north'), prj('sandline-academy-al-reem'), prj('muscat-ppp-schools'), prj('harbourview-doha-west')], sourceIds: [], aiAssisted: true, readMinutes: 4,
   },
   {
-    slug: 'africa-affordable-schools-capital', type: 'intelligence',
+    id: 'ART-000019', slug: 'africa-affordable-schools-capital', type: 'intelligence',
     headline: 'Affordable private schools in Africa: where the capital is going',
     standfirst: 'Four 2026 deals point to growth capital for mid-fee groups in Nigeria, Kenya and Morocco.',
     body: ['EduBI\'s selected coverage of Africa recorded four transactions in 2026 (demo data), led by regional rather than international investors.'],
@@ -220,7 +220,7 @@ export const articles: Article[] = [
 
   // ---- Executive interviews (FR-INS-01) ----
   {
-    slug: 'interview-nakhla-chief-executive', type: 'interview', featured: true,
+    id: 'ART-000020', slug: 'interview-nakhla-chief-executive', type: 'interview', featured: true,
     headline: '"New communities need schools before they need malls"',
     standfirst: 'Nakhla Education Group\'s chief executive on building in Riyadh North, partnering with developers and bringing in private equity.',
     interviewee: { name: 'Faisal Al-Harbi (fictional)', role: 'Group Chief Executive', org: 'nakhla-education', quote: 'New communities need schools before they need malls. Developers now understand that.' },
@@ -233,7 +233,7 @@ export const articles: Article[] = [
     mentions: [org('nakhla-education'), prj('nakhla-british-school-riyadh-north'), deal('saqr-ridge-nakhla-35pc'), prj('nakhla-american-academy-khobar')], sourceIds: [], aiAssisted: false, readMinutes: 7,
   },
   {
-    slug: 'interview-saqr-ridge-partner', type: 'interview',
+    id: 'ART-000021', slug: 'interview-saqr-ridge-partner', type: 'interview',
     headline: '"We look for operators who can open a school on time"',
     standfirst: 'A partner at Saqr Ridge Capital on what makes a K-12 platform investable.',
     interviewee: { name: 'Layla Haddad (fictional)', role: 'Partner, Education', org: 'saqr-ridge-capital', quote: 'Delivery risk is the main risk. We look for operators who can open a school on time and fill it.' },
@@ -242,7 +242,7 @@ export const articles: Article[] = [
     mentions: [org('saqr-ridge-capital'), deal('saqr-ridge-nakhla-35pc')], sourceIds: [], aiAssisted: false, readMinutes: 6,
   },
   {
-    slug: 'interview-calderbrook-provost', type: 'interview',
+    id: 'ART-000022', slug: 'interview-calderbrook-provost', type: 'interview',
     headline: '"Riyadh is where demand for engineering degrees is growing fastest"',
     standfirst: 'Calderbrook University\'s regional provost on the second campus.',
     interviewee: { name: 'Prof. Helen Marsh (fictional)', role: 'Regional Provost', org: 'calderbrook-university', quote: 'Riyadh is where demand for engineering degrees is growing fastest.' },
@@ -251,7 +251,7 @@ export const articles: Article[] = [
     mentions: [org('calderbrook-university'), prj('calderbrook-riyadh-campus')], sourceIds: [], aiAssisted: false, readMinutes: 5,
   },
   {
-    slug: 'interview-savanna-bridge-founder', type: 'interview',
+    id: 'ART-000023', slug: 'interview-savanna-bridge-founder', type: 'interview',
     headline: '"Mid-fee is the most underserved part of East African schooling"',
     standfirst: 'Savanna Bridge Education\'s founder on growth and finding the right partners.',
     interviewee: { name: 'Grace Wanjiru (fictional)', role: 'Founder and CEO', org: 'savanna-bridge-education', quote: 'Mid-fee is the most underserved part of East African schooling.' },

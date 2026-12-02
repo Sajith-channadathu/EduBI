@@ -1,11 +1,15 @@
 'use client';
+import { findArticle } from '@/lib/repo';
 import { useMemo, useState } from 'react';
-import { Link, useRoute } from '@/lib/router';
+import { Link, navigate, useRoute } from '@/lib/router';
+import { filterArticles, topicSlug, useCountryFilter } from '@/lib/filters';
+import { FilterBar, CountrySelect } from '@/components/FilterBar';
+import { sectors } from '@/data/taxonomy';
 import { useStore } from '@/lib/store';
 import { articleHref, countryShort, getOrg, inRegion, regionLabels } from '@/lib/graph';
 import { fmtDate } from '@/lib/format';
-import { articles } from '@/data/articles';
-import { countries } from '@/data/countries';
+import { articles } from '@/lib/repo';
+import { countries } from '@/lib/repo';
 import type { Article, ArticleType } from '@/data/types';
 import { Crumbs, DemoNote, LinkedChips, Tag } from '@/components/ui';
 import { AdvisoryPrompt, ArticleList, CorrectionLink, LinkedRecords, SideBox, SourceList } from '@/components/related';
@@ -26,42 +30,39 @@ export function RegionNote() {
 
 const TYPE_LABEL: Record<ArticleType, string> = { news: 'News', feature: 'Feature', intelligence: 'Market intelligence', interview: 'Interview' };
 
-export function NewsIndex() {
+export function NewsIndex({ topicSlugParam }: { topicSlugParam?: string }) {
   const { query } = useRoute();
   const { region } = useStore();
-  const [country, setCountry] = useState(query.get('country') ?? '');
-  const [segment, setSegment] = useState('');
-  const [topic, setTopic] = useState(query.get('topic') ?? '');
-  const [type, setType] = useState('');
-  const [q, setQ] = useState('');
   const pool = articles.filter((a) => a.type !== 'interview');
   const topics = [...new Set(pool.map((a) => a.topic))].sort();
-  const segments = [...new Set(pool.map((a) => a.segment))].sort();
-  const list = useMemo(() => pool
-    .filter((a) => inRegion(a.countries, region))
-    .filter((a) => !country || a.countries.includes(country as never))
-    .filter((a) => !segment || a.segment === segment)
-    .filter((a) => !topic || a.topic === topic)
-    .filter((a) => !type || a.type === type)
-    .filter((a) => !q || (a.headline + a.standfirst).toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => b.date.localeCompare(a.date)), [pool, region, country, segment, topic, type, q]);
-
+  const fromSlug = topicSlugParam ? topics.find((t) => topicSlug(t) === topicSlugParam) ?? '' : '';
+  const cf = useCountryFilter(query.get('country') ?? '');
+  const [segment, setSegment] = useState(query.get('sector') ? sectors.find((s) => s.slug === query.get('sector'))?.segment ?? '' : '');
+  const [topic, setTopic] = useState(fromSlug || (query.get('topic') ?? ''));
+  const [type, setType] = useState('');
+  const [q, setQ] = useState('');
+  const list = filterArticles(pool, { region, country: cf.country, segment, topic, type, q });
+  const active = [
+    ...(q ? [{ label: `“${q}”`, clear: () => setQ('') }] : []),
+    ...(cf.country && !cf.locked ? [{ label: countryShort(cf.country as never), clear: () => cf.setCountry('') }] : []),
+    ...(segment ? [{ label: segment, clear: () => setSegment('') }] : []),
+    ...(topic ? [{ label: `Topic: ${topic}`, clear: () => { setTopic(''); if (topicSlugParam) navigate('/news'); } }] : []),
+    ...(type ? [{ label: TYPE_LABEL[type as ArticleType], clear: () => setType('') }] : []),
+  ];
   return (
     <div className="page"><div className="wrap">
-      <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'News' }]} />
+      <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'News', to: topic ? '/news' : undefined }, ...(topic ? [{ label: topic }] : [])]} />
       <div className="page-head">
-        <div><h1>Education business news</h1><p>Deals, new schools, regulation and expansion across the GCC and Africa. Every story links to the organisations, projects and deals it mentions.</p></div>
+        <div><h1>{topic ? `${topic}: news` : 'Education business news'}</h1><p>Deals, new schools, regulation and expansion across the GCC and Africa. Every story links to the organisations, projects and deals it mentions.</p></div>
         <DemoNote />
       </div>
-      <RegionNote />
-      <div className="filters">
+      <FilterBar active={active} count={`${list.length} articles`} onClearAll={() => { setQ(''); cf.setCountry(''); setSegment(''); setTopic(''); setType(''); if (topicSlugParam) navigate('/news'); }}>
         <label className="grow">Search<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Keyword" /></label>
-        <label>Country<select value={country} onChange={(e) => setCountry(e.target.value)}><option value="">All</option>{countries.map((c) => <option key={c.iso} value={c.iso}>{c.name}</option>)}</select></label>
-        <label>Segment<select value={segment} onChange={(e) => setSegment(e.target.value)}><option value="">All</option>{segments.map((s) => <option key={s}>{s}</option>)}</select></label>
+        <CountrySelect value={cf.country} onChange={cf.setCountry} options={cf.options} locked={cf.locked} />
+        <label>Sector<select value={segment} onChange={(e) => setSegment(e.target.value)}><option value="">All</option>{sectors.map((s) => <option key={s.slug} value={s.segment}>{s.label}</option>)}</select></label>
         <label>Topic<select value={topic} onChange={(e) => setTopic(e.target.value)}><option value="">All</option>{topics.map((s) => <option key={s}>{s}</option>)}</select></label>
         <label>Type<select value={type} onChange={(e) => setType(e.target.value)}><option value="">All</option><option value="news">News</option><option value="feature">Feature</option><option value="intelligence">Market intelligence</option></select></label>
-      </div>
-      <div className="result-count">{list.length} articles</div>
+      </FilterBar>
       <div className="grid">
         <div className="c8" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {list.map((a) => <ArticleRow key={a.slug} a={a} />)}
@@ -69,7 +70,7 @@ export function NewsIndex() {
         </div>
         <aside className="c4" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <SideBox title="Browse by topic">
-            <div className="chips">{topics.map((t) => <button key={t} className="chip" aria-pressed={topic === t} onClick={() => setTopic(topic === t ? '' : t)}>{t}</button>)}</div>
+            <div className="chips">{topics.map((t) => <Link key={t} to={`/news/topic/${topicSlug(t)}`} className={`chip ${topic === t ? 'chip-on' : ''}`}>{t}</Link>)}</div>
           </SideBox>
           <SideBox title="Have news to share?">
             <p className="small muted">Send us news, a new project, a deal or a tender. Editors verify every submission before publishing.</p>
@@ -93,7 +94,7 @@ function ArticleRow({ a }: { a: Article }) {
 }
 
 export function ArticleView({ slug }: { slug: string }) {
-  const a = articles.find((x) => x.slug === slug);
+  const a = findArticle(slug);
   if (!a) return <NotFound what="article" />;
   const section = a.type === 'interview' ? { label: 'Interviews', to: '/interviews' } : a.type === 'intelligence' ? { label: 'Intelligence', to: '/intelligence' } : { label: 'News', to: '/news' };
   const refs = [...a.mentions, ...a.countries.map((c) => ({ kind: 'country' as const, id: c }))];
@@ -102,7 +103,7 @@ export function ArticleView({ slug }: { slug: string }) {
   return (
     <>
       <div className="detail-head"><div className="wrap">
-        <Crumbs items={[{ label: 'Home', to: '/' }, section, { label: a.topic, to: a.type === 'interview' ? undefined : `/news?topic=${encodeURIComponent(a.topic)}` }]} />
+        <Crumbs items={[{ label: 'Home', to: '/' }, section, { label: a.topic, to: a.type === 'interview' ? undefined : `/news/topic/${topicSlug(a.topic)}` }]} />
         <div className="meta" style={{ marginBottom: 8 }}><span className="kicker">{TYPE_LABEL[a.type]}</span>{a.countries.map((c) => <Link key={c} to={`/country/${c.toLowerCase()}`}><Tag tone="plain">{countryShort(c)}</Tag></Link>)}<Tag tone="plain">{a.segment}</Tag><DemoNote text="Demonstration article: fictional" /></div>
         <h1 style={{ maxWidth: 900 }}>{a.headline}</h1>
         <p className="lede">{a.standfirst}</p>

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, navigate, useRoute } from '@/lib/router';
 import { useStore } from '@/lib/store';
-import { entityHref, regionLabels, searchAll } from '@/lib/graph';
+import { entityHref, regionLabels, searchAll, searchGrouped } from '@/lib/graph';
 import type { Region } from '@/data/types';
 
 const NAV: { label: string; to: string; match: string[]; children?: { label: string; to: string; hint: string }[] }[] = [
@@ -25,10 +25,21 @@ const NAV: { label: string; to: string; match: string[]; children?: { label: str
       { label: 'Market intelligence', to: '/intelligence', hint: 'Analysis, primers and statistics' },
       { label: 'UAE country intelligence', to: '/country/ae', hint: 'Full coverage' },
       { label: 'Saudi Arabia country intelligence', to: '/country/sa', hint: 'Full coverage' },
+      { label: 'Education Market Monitor', to: '/intelligence/monitor', hint: 'Activity over 7, 30 and 90 days' },
       { label: 'All countries', to: '/intelligence?view=countries', hint: 'GCC and Africa' },
     ],
   },
-  { label: 'Directory', to: '/directory', match: ['directory', 'org', 'institution'] },
+  {
+    label: 'Directory', to: '/directory', match: ['directory', 'org', 'institution', 'sector'],
+    children: [
+      { label: 'All organisations', to: '/directory', hint: 'Operators, investors, developers, suppliers' },
+      { label: 'Education sectors', to: '/sector', hint: 'Browse every sector hub' },
+      { label: 'K-12 schools', to: '/sector/k-12', hint: 'Private, international and PPP' },
+      { label: 'Higher education', to: '/sector/higher-education', hint: 'Universities and branch campuses' },
+      { label: 'SEN and specialist education', to: '/sector/sen-specialist', hint: 'Inclusion, therapy, SEN schools' },
+      { label: 'Education services and suppliers', to: '/sector/education-services', hint: 'Transport, FM, fit-out, staffing' },
+    ],
+  },
   { label: 'Interviews', to: '/interviews', match: ['interviews'] },
   { label: 'Newsletter', to: '/newsletter', match: ['newsletter'] },
 ];
@@ -40,6 +51,7 @@ function SearchBox() {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const results = searchAll(q);
+  const total = q.trim().length >= 2 ? searchGrouped(q).reduce((n, g) => n + g.hits.length, 0) : 0;
   useEffect(() => {
     const close = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
     document.addEventListener('mousedown', close);
@@ -52,7 +64,7 @@ function SearchBox() {
       <input
         id="global-search" type="search" placeholder="Search organisations, projects, deals, opportunities…" value={q} autoComplete="off"
         onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
-        onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) { navigate(entityHref(results[0].ref)); setOpen(false); setQ(''); } if (e.key === 'Escape') setOpen(false); }}
+        onKeyDown={(e) => { if (e.key === 'Enter' && q.trim()) { navigate(`/search?q=${encodeURIComponent(q.trim())}`); setOpen(false); setQ(''); } if (e.key === 'Escape') setOpen(false); }}
       />
       {open && q.trim().length >= 2 && (
         <div className="search-results" role="listbox">
@@ -61,6 +73,7 @@ function SearchBox() {
               <div>{r.label}</div><div className="sub">{r.sub}</div>
             </Link>
           )) : <div style={{ padding: 14 }} className="small muted">No matches in the demonstration data.</div>}
+          {results.length > 0 && <Link className="search-all" to={`/search?q=${encodeURIComponent(q.trim())}`} onClick={() => { setOpen(false); setQ(''); }}>See all {total} results, grouped by type →</Link>}
         </div>
       )}
     </div>

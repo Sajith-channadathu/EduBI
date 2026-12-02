@@ -2,7 +2,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from '@/lib/router';
 import { entityHref, entityLabel, kindLabels } from '@/lib/graph';
-import { originInfo } from '@/data/marketplace';
+import { originInfo } from '@/lib/repo';
 import type { Confidence, EntityRef, ListingOrigin, ProjectStatus } from '@/data/types';
 
 export function Tag({ children, tone, title }: { children: ReactNode; tone?: 'accent' | 'good' | 'warn' | 'bad' | 'info' | 'plain' | 'navy'; title?: string }) {
@@ -50,10 +50,10 @@ export function Mono({ name, size }: { name: string; size?: 'lg' }) {
   return <div className={`mono ${size ?? ''}`} style={{ background: MONO_COLOURS[h % MONO_COLOURS.length] }} aria-hidden>{initials}</div>;
 }
 
-export function SecHead({ title, more, to, children }: { title: string; more?: string; to?: string; children?: ReactNode }) {
+export function SecHead({ title, more, to, children, id }: { title: string; more?: string; to?: string; children?: ReactNode; id?: string }) {
   return (
     <div className="sec-head">
-      <h2>{title}</h2>
+      <h2 id={id}>{title}</h2>
       {children}
       {more && to && <Link to={to} className="more">{more} →</Link>}
     </div>

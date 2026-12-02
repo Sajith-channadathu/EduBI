@@ -1,26 +1,49 @@
 'use client';
-// Prototype state shared across the portal and the admin dashboard.
-// Everything is in memory (with the region remembered in localStorage). Nothing is sent anywhere.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+// Shared prototype application state: the market filter, the enquiry inbox, newsletter
+// subscribers, and a subscription to the repository so every view re-renders when the admin
+// workflow changes data. Everything is in memory; nothing is sent anywhere.
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Region } from '@/data/types';
-import { seedEnquiries, type Enquiry } from '@/data/admin';
+import { seedEnquiries, type ConsentRecord, type Enquiry } from '@/data/admin';
+import { getVersion, subscribe as subscribeDb } from './repo';
+import { nextEnquiryRef } from './validation';
+
+export interface Subscriber {
+  email: string;
+  orgType?: string;
+  markets: string[];
+  source: string;
+  consentAt: string;
+  status: 'Pending confirmation' | 'Confirmed';
+}
+
+export type NewEnquiry = Omit<Enquiry, 'ref' | 'received' | 'status' | 'owner' | 'consents'> & { consents: Omit<ConsentRecord, 'recordedAt' | 'wordingVersion'> };
 
 interface Store {
   region: Region;
   setRegion: (r: Region) => void;
   enquiries: Enquiry[];
-  addEnquiry: (e: Omit<Enquiry, 'ref' | 'received' | 'status' | 'owner'>) => string;
+  addEnquiry: (e: NewEnquiry) => string;
   updateEnquiry: (ref: string, patch: Partial<Enquiry>) => void;
-  subscribers: number;
-  subscribe: () => void;
+  subscribers: Subscriber[];
+  addSubscriber: (s: Omit<Subscriber, 'consentAt' | 'status'>) => void;
+  dbVersion: number;
 }
 
 const Ctx = createContext<Store | null>(null);
+const SEED_SUBSCRIBERS: Subscriber[] = [
+  { email: 'demo.reader1@example.com', orgType: 'Investor', markets: ['UAE', 'Saudi Arabia'], source: 'Newsletter page', consentAt: '2026-11-30T08:12', status: 'Confirmed' },
+  { email: 'demo.reader2@example.com', orgType: 'Operator', markets: ['Saudi Arabia'], source: 'Enquiry form', consentAt: '2026-11-28T15:40', status: 'Confirmed' },
+  { email: 'demo.reader3@example.com', orgType: 'Developer', markets: ['Africa'], source: 'Homepage', consentAt: '2026-11-27T10:03', status: 'Pending confirmation' },
+];
+
+const nowStamp = () => new Date().toISOString().slice(0, 16);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [region, setRegionState] = useState<Region>('ALL');
   const [enquiries, setEnquiries] = useState<Enquiry[]>(seedEnquiries);
-  const [subscribers, setSubscribers] = useState(4812);
+  const [subscribers, setSubscribers] = useState<Subscriber[]>(SEED_SUBSCRIBERS);
+  const dbVersion = useSyncExternalStore(subscribeDb, getVersion, getVersion);
 
   useEffect(() => {
     try {
@@ -34,19 +57,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try { localStorage.setItem('edubi-region', r); } catch { /* ignore */ }
   }, []);
 
-  const addEnquiry: Store['addEnquiry'] = useCallback((e) => {
-    const ref = `EBI-ENQ-${26000 + Math.floor(Math.random() * 9000)}`;
-    setEnquiries((list) => [{ ...e, ref, received: 'Just now', status: 'New', owner: 'Unassigned' }, ...list]);
-    return ref;
+  const addSubscriber = useCallback((s: Omit<Subscriber, 'consentAt' | 'status'>) => {
+    setSubscribers((list) => (list.some((x) => x.email.toLowerCase() === s.email.toLowerCase()) ? list : [{ ...s, consentAt: nowStamp(), status: 'Pending confirmation' }, ...list]));
   }, []);
+
+  const issued = useRef<string[]>(seedEnquiries.map((x) => x.ref));
+  const addEnquiry = useCallback((e: NewEnquiry) => {
+    const ref = nextEnquiryRef(issued.current);
+    issued.current.push(ref);
+    const rec: Enquiry = { ...e, consents: { ...e.consents, recordedAt: nowStamp(), wordingVersion: 'consent-v1' }, ref, received: 'Just now', status: 'New', owner: 'Unassigned' };
+    setEnquiries((list) => [rec, ...list]);
+    // Newsletter opt-in on an enquiry form creates a subscriber (double opt-in pending).
+    if (e.consents.newsletter) addSubscriber({ email: e.email, markets: [], source: `Enquiry form (${e.type})` });
+    return ref;
+  }, [addSubscriber]);
 
   const updateEnquiry = useCallback((ref: string, patch: Partial<Enquiry>) => {
     setEnquiries((list) => list.map((x) => (x.ref === ref ? { ...x, ...patch } : x)));
   }, []);
 
   const value = useMemo(
-    () => ({ region, setRegion, enquiries, addEnquiry, updateEnquiry, subscribers, subscribe: () => setSubscribers((n) => n + 1) }),
-    [region, setRegion, enquiries, addEnquiry, updateEnquiry, subscribers],
+    () => ({ region, setRegion, enquiries, addEnquiry, updateEnquiry, subscribers, addSubscriber, dbVersion }),
+    [region, setRegion, enquiries, addEnquiry, updateEnquiry, subscribers, addSubscriber, dbVersion],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -1,11 +1,16 @@
 'use client';
+import { findListing, findRequirement, findTender } from '@/lib/repo';
 import { Fragment, useState } from 'react';
 import { Link } from '@/lib/router';
+import { filterListings, filterRequirements, filterTenders, useCountryFilter } from '@/lib/filters';
+import { CountrySelect, FilterBar } from '@/components/FilterBar';
+import { dealSizeBands, sectors } from '@/data/taxonomy';
+import { fmtNum as fmtNumber } from '@/lib/format';
 import { useStore } from '@/lib/store';
 import { articlesMentioning, countryShort, inRegion } from '@/lib/graph';
 import { daysUntil, fmtDate } from '@/lib/format';
-import { countries } from '@/data/countries';
-import { categoryLabels, listings, originInfo, requirements, tenders } from '@/data/marketplace';
+import { countries } from '@/lib/repo';
+import { categoryLabels, listings, originInfo, requirements, tenders } from '@/lib/repo';
 import type { EntityRef, ListingCategory, ListingOrigin } from '@/data/types';
 import { Crumbs, DataTable, DemoNote, OriginBadge, StatusTag, Tag } from '@/components/ui';
 import { ListingCard, RequirementCard } from '@/components/cards';
@@ -28,19 +33,24 @@ function OppTabs({ active }: { active: 'listings' | 'requirements' | 'tenders' }
 export function OpportunitiesIndex({ category }: { category?: string }) {
   const { region } = useStore();
   const [cat, setCat] = useState<string>(category?.toUpperCase() ?? '');
-  const [country, setCountry] = useState('');
+  const cf = useCountryFilter();
   const [segment, setSegment] = useState('');
   const [origin, setOrigin] = useState('');
   const [status, setStatus] = useState('');
-  const base = listings.filter((l) => inRegion(l.country, region));
-  const list = base
-    .filter((l) => !cat || l.category === cat)
-    .filter((l) => !country || l.country === country)
-    .filter((l) => !segment || l.segment === segment)
-    .filter((l) => !origin || l.origin === origin)
-    .filter((l) => !status || l.status === status)
-    // FR-MKT-17: same ordering rule for every origin (newest first).
-    .sort((a, b) => b.posted.localeCompare(a.posted));
+  const [size, setSize] = useState('');
+  const [minCap, setMinCap] = useState('');
+  const crit = { region, country: cf.country, segment, origin, status, size, minCapacity: Number(minCap) || undefined };
+  const list = filterListings(listings, { ...crit, category: cat });
+  const countFor = (c: string) => filterListings(listings, { ...crit, category: c }).length;
+  const active = [
+    ...(cat ? [{ label: categoryLabels[cat as ListingCategory], clear: () => setCat('') }] : []),
+    ...(cf.country && !cf.locked ? [{ label: countryShort(cf.country as never), clear: () => cf.setCountry('') }] : []),
+    ...(segment ? [{ label: segment, clear: () => setSegment('') }] : []),
+    ...(origin ? [{ label: originInfo[origin as ListingOrigin].badge, clear: () => setOrigin('') }] : []),
+    ...(status ? [{ label: status, clear: () => setStatus('') }] : []),
+    ...(size ? [{ label: dealSizeBands.find((b) => b.id === size)!.label, clear: () => setSize('') }] : []),
+    ...(minCap ? [{ label: `Capacity ${fmtNumber(Number(minCap))}+`, clear: () => setMinCap('') }] : []),
+  ];
   return (
     <div className="page"><div className="wrap">
       <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Investment opportunities', to: '/opportunities' }, ...(cat ? [{ label: categoryLabels[cat as ListingCategory] }] : [])]} />
@@ -49,21 +59,18 @@ export function OpportunitiesIndex({ category }: { category?: string }) {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><Link to="/opportunities/submit" className="btn btn-accent">Submit an opportunity</Link><Link to="/opportunities/requirements/submit" className="btn btn-ghost">Post a requirement</Link></div>
       </div>
       <OppTabs active="listings" />
-      <RegionNote />
-      <div className="chips" style={{ marginBottom: 14 }} role="group" aria-label="Categories">
+      <div className="chips scroll-row" style={{ marginBottom: 14 }} role="group" aria-label="Categories">
         <button className="chip" aria-pressed={!cat} onClick={() => setCat('')}>All categories</button>
-        {CATS.map((c) => {
-          const n = base.filter((l) => l.category === c).length;
-          return <button key={c} className="chip" aria-pressed={cat === c} onClick={() => setCat(cat === c ? '' : c)}>{categoryLabels[c]} <span className="muted">({n})</span></button>;
-        })}
+        {CATS.map((c) => <button key={c} className="chip" aria-pressed={cat === c} onClick={() => setCat(cat === c ? '' : c)}>{categoryLabels[c]} <span className="muted">({countFor(c)})</span></button>)}
       </div>
-      <div className="filters">
-        <label>Country<select value={country} onChange={(e) => setCountry(e.target.value)}><option value="">All</option>{countries.map((c) => <option key={c.iso} value={c.iso}>{c.name}</option>)}</select></label>
-        <label>Segment<select value={segment} onChange={(e) => setSegment(e.target.value)}><option value="">All</option>{['K-12', 'Early years', 'Higher education', 'EdTech', 'Education real estate'].map((s) => <option key={s}>{s}</option>)}</select></label>
+      <FilterBar active={active} count={`${list.length} opportunities`} onClearAll={() => { setCat(''); cf.setCountry(''); setSegment(''); setOrigin(''); setStatus(''); setSize(''); setMinCap(''); }}>
+        <CountrySelect value={cf.country} onChange={cf.setCountry} options={cf.options} locked={cf.locked} />
+        <label>Sector<select value={segment} onChange={(e) => setSegment(e.target.value)}><option value="">All</option>{sectors.map((s) => <option key={s.slug} value={s.segment}>{s.label}</option>)}</select></label>
+        <label>Deal size<select value={size} onChange={(e) => setSize(e.target.value)}><option value="">Any</option>{dealSizeBands.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}</select></label>
+        <label>Min. capacity (seats)<select value={minCap} onChange={(e) => setMinCap(e.target.value)}><option value="">Any</option>{[500, 1000, 1500, 2000].map((n) => <option key={n} value={n}>{fmtNumber(n)}+</option>)}</select></label>
         <label>Origin<select value={origin} onChange={(e) => setOrigin(e.target.value)}><option value="">All</option>{(Object.keys(originInfo) as ListingOrigin[]).map((o) => <option key={o} value={o}>{originInfo[o].badge}</option>)}</select></label>
         <label>Status<select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All</option><option>Live</option><option>Under offer</option></select></label>
-      </div>
-      <div className="result-count">{list.length} opportunities</div>
+      </FilterBar>
       {list.length ? <div className="cards">{list.map((l) => <ListingCard key={l.ref} l={l} />)}</div> : <div className="empty">No opportunities match these filters.</div>}
       <div className="notice small" style={{ marginTop: 20 }}>
         Origin badges: <b>Olmec mandate</b> means Olmec, the platform&apos;s promoter, acts for the owner. <b>Authorised listing</b> means the owner or their adviser confirmed authority. <b>Publicly reported</b> means the source is public. All origins are ordered the same way. Not investment advice or an offer of securities.
@@ -73,7 +80,7 @@ export function OpportunitiesIndex({ category }: { category?: string }) {
 }
 
 export function OpportunityDetail({ refId }: { refId: string }) {
-  const l = listings.find((x) => x.ref === refId);
+  const l = findListing(refId);
   if (!l) return <NotFound what="opportunity" />;
   const refs: EntityRef[] = [...(l.related ?? []), { kind: 'country', id: l.country }];
   const similar = listings.filter((x) => x.ref !== l.ref && (x.category === l.category || x.country === l.country)).slice(0, 3);
@@ -83,7 +90,7 @@ export function OpportunityDetail({ refId }: { refId: string }) {
     <>
       <div className="detail-head"><div className="wrap">
         <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Opportunities', to: '/opportunities' }, { label: categoryLabels[l.category], to: `/opportunities/category/${l.category.toLowerCase()}` }]} />
-        <div className="meta" style={{ marginBottom: 8 }}><Tag tone="plain">{categoryLabels[l.category]}</Tag><OriginBadge o={l.origin} /><StatusTag s={l.status} /><span className="ref">{l.ref}</span><DemoNote text="Fictional listing" /></div>
+        <div className="meta" style={{ marginBottom: 8 }}><Tag tone="plain">{categoryLabels[l.category]}</Tag><OriginBadge o={l.origin} /><StatusTag s={l.status} /><span className="ref">{l.ref}</span><span className="ref" title="Permanent internal ID">ID {l.id}</span><DemoNote text="Fictional listing" /></div>
         <h1>{l.title}</h1>
         <p className="lede">{l.summary}</p>
       </div></div>
@@ -101,6 +108,8 @@ export function OpportunityDetail({ refId }: { refId: string }) {
               <div>Listed</div><div>{fmtDate(l.posted)}</div>
               <div>Expires</div><div>{fmtDate(l.expires)}</div>
             </div>
+            <h3 style={{ fontSize: 14, margin: '16px 0 8px' }}>Structured data (used by filters and matching)</h3>
+            <MetricsTable m={l.metrics} />
             <p className="small muted" style={{ marginTop: 10, marginBottom: 0 }}>Financial figures are shown as bands. Identifying details are released by the lister after an enquiry is qualified.</p>
           </section>
           <OriginBadge o={l.origin} withText />
@@ -135,8 +144,14 @@ export function OpportunityDetail({ refId }: { refId: string }) {
 export function RequirementsIndex() {
   const { region } = useStore();
   const [type, setType] = useState('');
-  const [country, setCountry] = useState('');
-  const list = requirements.filter((r) => inRegion(r.countries, region)).filter((r) => !type || r.requirementType === type).filter((r) => !country || r.countries.includes(country as never));
+  const [segment, setSegment] = useState('');
+  const cf = useCountryFilter();
+  const list = filterRequirements(requirements, { region, country: cf.country, type, segment });
+  const active = [
+    ...(type ? [{ label: type, clear: () => setType('') }] : []),
+    ...(segment ? [{ label: segment, clear: () => setSegment('') }] : []),
+    ...(cf.country && !cf.locked ? [{ label: countryShort(cf.country as never), clear: () => cf.setCountry('') }] : []),
+  ];
   return (
     <div className="page"><div className="wrap">
       <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Opportunities', to: '/opportunities' }, { label: 'Requirements' }]} />
@@ -145,26 +160,25 @@ export function RequirementsIndex() {
         <Link to="/opportunities/requirements/submit" className="btn btn-accent">Post a requirement</Link>
       </div>
       <OppTabs active="requirements" />
-      <RegionNote />
-      <div className="filters">
+      <FilterBar active={active} count={`${list.length} requirements`} onClearAll={() => { setType(''); setSegment(''); cf.setCountry(''); }}>
         <label>Requirement type<select value={type} onChange={(e) => setType(e.target.value)}><option value="">All</option>{['Investor', 'Operator', 'Developer', 'University'].map((s) => <option key={s}>{s}</option>)}</select></label>
-        <label>Target market<select value={country} onChange={(e) => setCountry(e.target.value)}><option value="">All</option>{countries.map((c) => <option key={c.iso} value={c.iso}>{c.name}</option>)}</select></label>
-      </div>
-      <div className="result-count">{list.length} requirements</div>
+        <label>Sector<select value={segment} onChange={(e) => setSegment(e.target.value)}><option value="">All</option>{sectors.map((s) => <option key={s.slug} value={s.segment}>{s.label}</option>)}</select></label>
+        <CountrySelect value={cf.country} onChange={cf.setCountry} options={cf.options} locked={cf.locked} />
+      </FilterBar>
       {list.length ? <div className="cards">{list.map((r) => <RequirementCard key={r.ref} r={r} />)}</div> : <div className="empty">No requirements match.</div>}
     </div></div>
   );
 }
 
 export function RequirementDetail({ refId }: { refId: string }) {
-  const r = requirements.find((x) => x.ref === refId);
+  const r = findRequirement(refId);
   if (!r) return <NotFound what="requirement" />;
   const matches = listings.filter((l) => r.countries.includes(l.country) && r.segments.includes(l.segment)).slice(0, 4);
   return (
     <>
       <div className="detail-head"><div className="wrap">
         <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Opportunities', to: '/opportunities' }, { label: 'Requirements', to: '/opportunities/requirements' }]} />
-        <div className="meta" style={{ marginBottom: 8 }}><Tag tone="info">{r.requirementType} requirement</Tag><OriginBadge o={r.origin} /><span className="ref">{r.ref}</span><DemoNote text="Fictional requirement" /></div>
+        <div className="meta" style={{ marginBottom: 8 }}><Tag tone="info">{r.requirementType} requirement</Tag><OriginBadge o={r.origin} /><span className="ref">{r.ref}</span><span className="ref" title="Permanent internal ID">ID {r.id}</span><DemoNote text="Fictional requirement" /></div>
         <h1>{r.title}</h1>
         <p className="lede">{r.summary}</p>
         <div className="facts">
@@ -196,21 +210,25 @@ export function RequirementDetail({ refId }: { refId: string }) {
 export function TendersIndex() {
   const { region } = useStore();
   const [status, setStatus] = useState('');
-  const [country, setCountry] = useState('');
+  const cf = useCountryFilter();
   const [cat, setCat] = useState('');
   const cats = [...new Set(tenders.map((t) => t.category))].sort();
-  const list = tenders.filter((t) => inRegion(t.country, region)).filter((t) => !status || t.status === status).filter((t) => !country || t.country === country).filter((t) => !cat || t.category === cat);
+  const list = filterTenders(tenders, { region, country: cf.country, status, category: cat });
+  const active = [
+    ...(status ? [{ label: status, clear: () => setStatus('') }] : []),
+    ...(cat ? [{ label: cat, clear: () => setCat('') }] : []),
+    ...(cf.country && !cf.locked ? [{ label: countryShort(cf.country as never), clear: () => cf.setCountry('') }] : []),
+  ];
   return (
     <div className="page"><div className="wrap">
       <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Opportunities', to: '/opportunities' }, { label: 'Tenders' }]} />
       <div className="page-head"><div><h1>Education tenders</h1><p>Selected education-relevant tenders and PPPs, curated by our editors. This is not a comprehensive list; always check the official notice.</p></div><DemoNote text="Fictional issuers and tenders" /></div>
       <OppTabs active="tenders" />
-      <RegionNote />
-      <div className="filters">
+      <FilterBar active={active} count={`${list.length} tenders`} onClearAll={() => { setStatus(''); setCat(''); cf.setCountry(''); }}>
         <label>Status<select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All</option>{['Open', 'Closing soon', 'Closed', 'Awarded'].map((s) => <option key={s}>{s}</option>)}</select></label>
-        <label>Country<select value={country} onChange={(e) => setCountry(e.target.value)}><option value="">All</option>{countries.map((c) => <option key={c.iso} value={c.iso}>{c.name}</option>)}</select></label>
+        <CountrySelect value={cf.country} onChange={cf.setCountry} options={cf.options} locked={cf.locked} />
         <label>Category<select value={cat} onChange={(e) => setCat(e.target.value)}><option value="">All</option>{cats.map((s) => <option key={s}>{s}</option>)}</select></label>
-      </div>
+      </FilterBar>
       <DataTable rows={list} rowKey={(t) => t.slug} initialSort={{ key: 'deadline', dir: 1 }} columns={[
         { key: 'title', label: 'Tender', sort: (t) => t.title, render: (t) => <><Link to={`/opportunities/tenders/${t.slug}`} className="title">{t.title}</Link><div className="sub">{t.issuer}</div></> },
         { key: 'country', label: 'Country', sort: (t) => t.country, render: (t) => countryShort(t.country) },
@@ -225,7 +243,7 @@ export function TendersIndex() {
 }
 
 export function TenderDetail({ slug }: { slug: string }) {
-  const t = tenders.find((x) => x.slug === slug);
+  const t = findTender(slug);
   if (!t) return <NotFound what="tender" />;
   const d = daysUntil(t.deadline);
   const refs: EntityRef[] = [...(t.related ?? []), { kind: 'country', id: t.country }];
@@ -234,7 +252,7 @@ export function TenderDetail({ slug }: { slug: string }) {
     <>
       <div className="detail-head"><div className="wrap">
         <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Opportunities', to: '/opportunities' }, { label: 'Tenders', to: '/opportunities/tenders' }]} />
-        <div className="meta" style={{ marginBottom: 8 }}><StatusTag s={t.status} /><Tag tone="plain">{t.category}</Tag><DemoNote text="Fictional tender" /></div>
+        <div className="meta" style={{ marginBottom: 8 }}><StatusTag s={t.status} /><Tag tone="plain">{t.category}</Tag><span className="ref" title="Permanent internal ID">ID {t.id}</span><DemoNote text="Fictional tender" /></div>
         <h1>{t.title}</h1>
         <p className="lede">{t.summary}</p>
         <div className="facts">
@@ -309,5 +327,30 @@ export function SubmitRequirement() {
         <aside className="c4"><SideBox title="Anonymous by default"><p className="small muted" style={{ margin: 0 }}>Published requirements show ticket size, countries, segments and deal types, never your name unless you opt in (AC-MKT-10.1).</p></SideBox></aside>
       </div>
     </div></div>
+  );
+}
+
+const usdM = (n?: number) => (n === undefined ? undefined : `USD ${n >= 1 ? n.toLocaleString('en-GB') + 'm' : Math.round(n * 1000) + 'k'}`);
+const range = (a?: string, b?: string) => (a && b ? (a === b ? a : `${a} – ${b}`) : a ?? b);
+
+/** Numeric and categorical fields behind each listing (ENT-LISTING structured fields). */
+function MetricsTable({ m }: { m: import('@/data/types').ListingMetrics }) {
+  const rows: [string, string | undefined][] = [
+    ['Deal size (USD m)', range(usdM(m.dealSizeUsdMin), usdM(m.dealSizeUsdMax))],
+    ['Revenue (USD m)', range(usdM(m.revenueUsdMin), usdM(m.revenueUsdMax))],
+    ['EBITDA margin, minimum', m.ebitdaMarginMin !== undefined ? `${m.ebitdaMarginMin}%` : undefined],
+    ['Stake offered', range(m.stakeMinPct !== undefined ? `${m.stakeMinPct}%` : undefined, m.stakeMaxPct !== undefined ? `${m.stakeMaxPct}%` : undefined)],
+    ['Capacity (seats)', m.capacity?.toLocaleString('en-GB')],
+    ['Enrolment', m.enrolment?.toLocaleString('en-GB')],
+    ['Plot area (sqm)', m.plotSqm?.toLocaleString('en-GB')],
+    ['Built-up area (sqm)', m.builtUpSqm?.toLocaleString('en-GB')],
+    ['Target year', m.targetYear?.toString()],
+    ['Tenure', m.tenure],
+    ['Model', m.model],
+  ];
+  const shown = rows.filter((r) => r[1]);
+  if (!shown.length) return <p className="small muted">No structured metrics recorded.</p>;
+  return (
+    <table className="data metrics"><tbody>{shown.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td className="num">{v}</td></tr>)}</tbody></table>
   );
 }

@@ -2,7 +2,9 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useRoute } from '@/lib/router';
 import { useStore } from '@/lib/store';
-import { getOrg } from '@/lib/graph';
+import { articleHref, getOrg } from '@/lib/graph';
+import { articles } from '@/lib/repo';
+import { validateNewsletter } from '@/lib/validation';
 import { fmtDate } from '@/lib/format';
 import { Crumbs, DemoNote, Tag } from '@/components/ui';
 import { EnquiryForm } from '@/components/Forms';
@@ -104,34 +106,48 @@ const ISSUES = [
 ];
 
 export function NewsletterPage() {
-  const { subscribe, subscribers } = useStore();
+  const { addSubscriber, subscribers } = useStore();
   const [done, setDone] = useState(false);
+  const [email, setEmail] = useState('');
+  const [orgType, setOrgType] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<'email' | 'consent', string>>>({});
   const [prefs, setPrefs] = useState<string[]>(['UAE', 'Saudi Arabia']);
   const toggle = (p: string) => setPrefs((x) => (x.includes(p) ? x.filter((y) => y !== p) : [...x, p]));
-  const onSubmit = (e: FormEvent) => { e.preventDefault(); subscribe(); setDone(true); };
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const v = validateNewsletter({ email, consent, markets: prefs });
+    setErrors(v.errors);
+    if (!v.ok) return;
+    addSubscriber({ email: email.trim(), orgType: orgType || undefined, markets: prefs, source: 'Newsletter page' });
+    setDone(true);
+  };
+  const ready = articles.filter((a) => a.newsletterReady).sort((x, y) => y.date.localeCompare(x.date));
   return (
     <div className="page"><div className="wrap">
       <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Newsletter' }]} />
-      <div className="page-head"><div><h1>The EduBI Weekly</h1><p>Every Monday: top news, new projects, deals, new opportunities and requirements, and selected tenders.</p></div><DemoNote text={`${subscribers.toLocaleString('en-GB')} demo subscribers`} /></div>
-      <div className="grid">
+      <div className="page-head"><div><h1>The EduBI Weekly</h1><p>Every Monday: top news, new projects, deals, new opportunities and requirements, and selected tenders.</p></div><DemoNote text={`${subscribers.length} demo subscribers in this session`} /></div>
+<div className="grid">
         <div className="c7 panel panel-pad">
           {done ? (
-            <div className="confirm" role="status"><h3>Almost done</h3><p className="small" style={{ margin: 0 }}>In the live product we would send a confirmation email (double opt-in). Nothing was sent from this prototype.</p></div>
+            <div className="confirm" role="status"><h3>Almost done</h3><p className="small" style={{ margin: 0 }}>Your consent was recorded and you are listed as a pending subscriber (see Admin, Newsletter). In the live product we would send a confirmation email (double opt-in). Nothing was sent from this prototype.</p></div>
           ) : (
-            <form className="form" onSubmit={onSubmit}>
+            <form className="form" onSubmit={onSubmit} noValidate>
               <div className="two">
-                <label className="field">Work email<input type="email" required autoComplete="email" /></label>
-                <label className="field">Organisation type<select defaultValue=""><option value="" disabled>Select</option>{['Investor', 'Operator', 'Developer', 'University', 'Government', 'Adviser', 'Supplier or EdTech', 'Other'].map((o) => <option key={o}>{o}</option>)}</select></label>
+                <label className="field">Work email<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!errors.email} />{errors.email && <span className="field-error">{errors.email}</span>}</label>
+                <label className="field">Organisation type<select value={orgType} onChange={(e) => setOrgType(e.target.value)}><option value="">Select</option>{['Investor', 'Operator', 'Developer', 'University', 'Government', 'Adviser', 'Supplier or EdTech', 'Other'].map((o) => <option key={o}>{o}</option>)}</select></label>
               </div>
               <div className="field">Markets you follow
                 <div className="chips" style={{ marginTop: 4 }}>{['UAE', 'Saudi Arabia', 'Rest of GCC', 'Africa'].map((p) => <button type="button" key={p} className="chip" aria-pressed={prefs.includes(p)} onClick={() => toggle(p)}>{p}</button>)}</div>
               </div>
-              <label className="check"><input type="checkbox" required /> I agree to receive the EduBI Weekly and can unsubscribe at any time.</label>
+              <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> I agree to receive the EduBI Weekly and can unsubscribe at any time.</label>
+              {errors.consent && <span className="field-error">{errors.consent}</span>}
               <button className="btn btn-accent" type="submit" style={{ justifySelf: 'start' }}>Subscribe</button>
             </form>
           )}
         </div>
         <aside className="c5">
+          {ready.length > 0 && <SideBox title="Queued for the next issue"><ul className="rel-list">{ready.slice(0, 5).map((x) => <li key={x.slug} style={{ display: 'block' }}><Link to={articleHref(x.slug)}><b>{x.headline}</b></Link><div className="meta">{fmtDate(x.date)}</div></li>)}</ul></SideBox>}
           <SideBox title="Recent issues (demonstration)">
             <ul className="rel-list">{ISSUES.map((i) => <li key={i.date} style={{ display: 'block' }}><b>{i.title}</b><div className="meta">{fmtDate(i.date)} · {i.items} items</div></li>)}</ul>
           </SideBox>

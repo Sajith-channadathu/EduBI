@@ -2,7 +2,7 @@
 import { Link } from '@/lib/router';
 import { articleHref, countryShort, getOrg } from '@/lib/graph';
 import { fmtDate, fmtShortDate } from '@/lib/format';
-import { categoryLabels } from '@/data/marketplace';
+import { categoryLabels } from '@/lib/repo';
 import type { Article, Listing, Organisation, Requirement } from '@/data/types';
 import { Mono, OriginBadge, StatusTag, Tag } from './ui';
 

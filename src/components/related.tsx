@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from '@/lib/router';
 import { articleHref, entityHref, entityLabel, kindLabels } from '@/lib/graph';
 import { fmtDate } from '@/lib/format';
-import { sources } from '@/data/countries';
+import { sources } from '@/lib/repo';
 import type { Article, EntityKind, EntityRef } from '@/data/types';
 
 const ORDER: EntityKind[] = ['org', 'institution', 'project', 'deal', 'listing', 'requirement', 'tender', 'country', 'article'];

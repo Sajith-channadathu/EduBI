@@ -1,27 +1,39 @@
 'use client';
+import { findOrg, findInstitution, fieldVersions, keyFactsWithProvenance, sameEntity, sourceName } from '@/lib/repo';
+import { ActivityTimeline, FieldHistoryTable } from '@/components/history';
 import { useState } from 'react';
 import { Link, useRoute } from '@/lib/router';
 import { useStore } from '@/lib/store';
 import { articlesMentioning, countryShort, entityHref, entityLabel, getOrg, getProject, inRegion, orgGraph, relationshipsFor } from '@/lib/graph';
 import { fmtDate, fmtNum } from '@/lib/format';
-import { countries, sources } from '@/data/countries';
-import { institutions, organisations } from '@/data/organisations';
+import { countries, sources } from '@/lib/repo';
+import { institutions, organisations } from '@/lib/repo';
 import type { EntityRef, OrgType } from '@/data/types';
 import { Conf, Crumbs, DataTable, DemoNote, Mono, ProjectStatusTag, StatusTag, Tag } from '@/components/ui';
 import { ListingCard } from '@/components/cards';
 import { AdvisoryPrompt, ArticleList, CorrectionLink, LinkedRecords, SideBox } from '@/components/related';
-import { NotFound, RegionNote } from './news';
+import { NotFound } from './news';
+import { useCountryFilter } from '@/lib/filters';
+import { CountrySelect, FilterBar } from '@/components/FilterBar';
+import { orgTypes, sectors } from '@/data/taxonomy';
 
-const TYPES: OrgType[] = ['Operator', 'Investor', 'Developer', 'University', 'EdTech', 'Adviser'];
+const TYPES: OrgType[] = orgTypes;
 
 export function DirectoryIndex() {
   const { query } = useRoute();
   const { region } = useStore();
   const [tab, setTab] = useState<'orgs' | 'inst'>(query.get('tab') === 'institutions' ? 'inst' : 'orgs');
-  const [q, setQ] = useState('');
-  const [type, setType] = useState('');
-  const [country, setCountry] = useState('');
-  const [segment, setSegment] = useState('');
+  const [q, setQ] = useState(query.get('q') ?? '');
+  const [type, setType] = useState(query.get('type') ?? '');
+  const cf = useCountryFilter();
+  const country = cf.country;
+  const [segment, setSegment] = useState(query.get('sector') ? sectors.find((x) => x.slug === query.get('sector'))?.segment ?? '' : '');
+  const active = [
+    ...(q ? [{ label: `“${q}”`, clear: () => setQ('') }] : []),
+    ...(type ? [{ label: type, clear: () => setType('') }] : []),
+    ...(cf.country && !cf.locked ? [{ label: countryShort(cf.country as never), clear: () => cf.setCountry('') }] : []),
+    ...(segment ? [{ label: segment, clear: () => setSegment('') }] : []),
+  ];
   const orgs = organisations.filter((o) => inRegion(o.country, region))
     .filter((o) => !q || (o.name + o.city + o.description).toLowerCase().includes(q.toLowerCase()))
     .filter((o) => !type || o.types.includes(type as OrgType))
@@ -38,17 +50,16 @@ export function DirectoryIndex() {
         <div><h1>Education directory</h1><p>Operators, investors, developers, universities and their campuses, with ownership, relationships, sources and a change history.</p></div>
         <div style={{ display: 'flex', gap: 8 }}><Link to="/enquire/claim" className="btn btn-ghost">Claim or add an organisation</Link></div>
       </div>
-      <RegionNote />
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'orgs'} onClick={() => setTab('orgs')}>Organisations ({orgs.length})</button>
         <button role="tab" aria-selected={tab === 'inst'} onClick={() => setTab('inst')}>Institutions and campuses ({insts.length})</button>
       </div>
-      <div className="filters">
+      <FilterBar active={active} count={`${tab === 'orgs' ? orgs.length : insts.length} records`} onClearAll={() => { setQ(''); setType(''); cf.setCountry(''); setSegment(''); }}>
         <label className="grow">Search<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or city" /></label>
-        {tab === 'orgs' && <label>Type<select value={type} onChange={(e) => setType(e.target.value)}><option value="">All</option>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>}
-        <label>Country<select value={country} onChange={(e) => setCountry(e.target.value)}><option value="">All</option>{countries.map((c) => <option key={c.iso} value={c.iso}>{c.name}</option>)}</select></label>
-        <label>Segment<select value={segment} onChange={(e) => setSegment(e.target.value)}><option value="">All</option>{['K-12', 'Early years', 'Higher education', 'EdTech', 'Vocational', 'Education real estate'].map((s) => <option key={s}>{s}</option>)}</select></label>
-      </div>
+        {tab === 'orgs' && <label>Organisation type<select value={type} onChange={(e) => setType(e.target.value)}><option value="">All</option>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>}
+        <CountrySelect value={cf.country} onChange={cf.setCountry} options={cf.options} locked={cf.locked} />
+        <label>Sector<select value={segment} onChange={(e) => setSegment(e.target.value)}><option value="">All</option>{sectors.map((x) => <option key={x.slug} value={x.segment}>{x.label}</option>)}</select></label>
+      </FilterBar>
       {tab === 'orgs' ? (
         <DataTable rows={orgs} rowKey={(o) => o.slug} initialSort={{ key: 'name', dir: 1 }} columns={[
           { key: 'name', label: 'Organisation', sort: (o) => o.name, render: (o) => <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Mono name={o.name} /><div><Link to={`/org/${o.slug}`} className="title">{o.name}</Link><div className="sub">{o.ownership}</div></div></div> },
@@ -81,22 +92,29 @@ const REL_VERB: Record<string, [string, string]> = {
 };
 
 function Relationships({ me }: { me: EntityRef }) {
-  const rels = relationshipsFor(me);
-  if (!rels.length) return <p className="small muted">No relationships recorded yet.</p>;
+  const [showEnded, setShowEnded] = useState(true);
+  const all = relationshipsFor(me);
+  const rels = all.filter((r) => showEnded || !r.end);
+  if (!all.length) return <p className="small muted">No relationships recorded yet.</p>;
+  const ended = all.filter((r) => r.end).length;
   return (
-    <DataTable rows={rels} rowKey={(r) => r.from.id + r.to.id + r.type} columns={[
-      { key: 'rel', label: 'Relationship', render: (r) => { const out = r.from.id === me.id; return <b>{REL_VERB[r.type]?.[out ? 0 : 1] ?? r.type}</b>; } },
-      { key: 'who', label: 'Record', render: (r) => { const other = r.from.id === me.id ? r.to : r.from; return <Link to={entityHref(other)}>{entityLabel(other)}</Link>; } },
-      { key: 'stake', label: 'Stake', num: true, render: (r) => (r.stake ? `${r.stake}%` : '—') },
-      { key: 'since', label: 'Since', render: (r) => <span className="nowrap">{fmtDate(r.start)}</span> },
-      { key: 'conf', label: 'Conf.', render: (r) => <span title={sources.find((s) => s.id === r.sourceId)?.name}><Conf c={r.confidence} /></span> },
-    ]} />
+    <>
+      {ended > 0 && <div style={{ marginBottom: 8 }}><button className="chip" aria-pressed={!showEnded} onClick={() => setShowEnded((v) => !v)}>{showEnded ? `Hide ${ended} ended` : 'Show ended relationships'}</button></div>}
+      <DataTable rows={rels} rowKey={(r) => r.from.id + r.to.id + r.type + r.start} columns={[
+        { key: 'rel', label: 'Relationship', render: (r) => { const out = sameEntity(r.from, me); return <b>{REL_VERB[r.type]?.[out ? 0 : 1] ?? r.type}</b>; } },
+        { key: 'who', label: 'Record', render: (r) => { const other = sameEntity(r.from, me) ? r.to : r.from; return <Link to={entityHref(other)}>{entityLabel(other)}</Link>; } },
+        { key: 'stake', label: 'Stake', num: true, render: (r) => (r.stake ? `${r.stake}%` : '—') },
+        { key: 'period', label: 'Period', render: (r) => <span className="nowrap small">{fmtDate(r.start)} – {r.end ? fmtDate(r.end) : 'present'}</span> },
+        { key: 'state', label: 'Status', render: (r) => (r.end ? <Tag tone="plain">Ended</Tag> : <Tag tone="good">Current</Tag>) },
+        { key: 'conf', label: 'Source', render: (r) => <span className="small" title={sourceName(r.sourceId)}><Conf c={r.confidence} /> {sourceName(r.sourceId)}</span> },
+      ]} />
+    </>
   );
 }
 
 export function OrgProfile({ slug }: { slug: string }) {
-  const o = organisations.find((x) => x.slug === slug);
-  const [tab, setTab] = useState<'overview' | 'history'>('overview');
+  const o = findOrg(slug);
+  const [tab, setTab] = useState<'overview' | 'activity' | 'fields'>('overview');
   if (!o) return <NotFound what="organisation" />;
   const g = orgGraph(o.slug);
   const refs: EntityRef[] = [
@@ -118,7 +136,7 @@ export function OrgProfile({ slug }: { slug: string }) {
             <p className="lede">{o.description}</p>
             <div className="meta" style={{ marginTop: 8 }}>
               <span>{o.city}, {countryShort(o.country)}</span><span>Founded {o.founded}</span><span>{o.ownership}</span>
-              <span>Last verified {fmtDate(o.lastVerified)}</span>
+              <span>Last verified {fmtDate(o.lastVerified)}</span><span className="ref" title="Permanent internal ID; never changes even if the name or URL changes">ID {o.id}</span>
             </div>
           </div>
           <div style={{ minWidth: 200 }} className="small">
@@ -132,7 +150,13 @@ export function OrgProfile({ slug }: { slug: string }) {
           </div>
         </div>
         <div className="facts">
-          {o.keyFacts.map((f) => <div key={f.label}><div className="label">{f.label}</div><div className="value">{f.value} <Conf c={f.confidence} /></div></div>)}
+          {keyFactsWithProvenance(o).map((f) => (
+            <div key={f.field} title={`Source: ${sourceName(f.sourceId)} · Effective ${fmtDate(f.effectiveDate)} · Verified ${fmtDate(f.verifiedAt)} by ${f.verifiedBy}`}>
+              <div className="label">{f.label}</div>
+              <div className="value">{f.value} <Conf c={f.confidence} /></div>
+              <div className="fact-prov">Verified {fmtDate(f.verifiedAt)} · {sourceName(f.sourceId)}</div>
+            </div>
+          ))}
           <div><div className="label">Size</div><div className="value">{o.sizeBand}</div></div>
           <div><div className="label">Segments</div><div className="value">{o.segments.join(', ')}</div></div>
         </div>
@@ -141,7 +165,8 @@ export function OrgProfile({ slug }: { slug: string }) {
         <div className="c8">
           <div className="tabs" role="tablist">
             <button role="tab" aria-selected={tab === 'overview'} onClick={() => setTab('overview')}>Overview</button>
-            <button role="tab" aria-selected={tab === 'history'} onClick={() => setTab('history')}>What changed ({g.changes.length})</button>
+            <button role="tab" aria-selected={tab === 'activity'} onClick={() => setTab('activity')}>Business activity timeline</button>
+            <button role="tab" aria-selected={tab === 'fields'} onClick={() => setTab('fields')}>Field history and sources ({fieldVersions(o.id).length})</button>
           </div>
           {tab === 'overview' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -178,19 +203,10 @@ export function OrgProfile({ slug }: { slug: string }) {
               )}
               {g.listings.length > 0 && <section><h2 style={{ fontSize: 17, marginBottom: 10 }}>Related opportunities</h2><div className="cards">{g.listings.map((l) => <ListingCard key={l.ref} l={l} />)}</div></section>}
             </div>
+          ) : tab === 'activity' ? (
+            <ActivityTimeline orgSlug={o.slug} />
           ) : (
-            <section className="panel panel-pad">
-              <ol className="timeline">
-                {g.changes.map((c, i) => (
-                  <li key={i} className={i === 0 ? 'current' : ''}>
-                    <div><Tag tone="plain">{c.type}</Tag> {c.text}</div>
-                    <div className="when">{fmtDate(c.date)} · Source: {sources.find((s) => s.id === c.sourceId)?.name}</div>
-                  </li>
-                ))}
-              </ol>
-              {!g.changes.length && <p className="muted small">No changes recorded yet.</p>}
-              <p className="small muted" style={{ margin: 0 }}>Tracked fields keep their history: previous values are never overwritten (FR-DATA-01).</p>
-            </section>
+            <FieldHistoryTable entityId={o.id} facts={keyFactsWithProvenance(o)} />
           )}
           <CorrectionLink page={`/org/${o.slug}`} />
         </div>
@@ -212,7 +228,7 @@ export function OrgProfile({ slug }: { slug: string }) {
 }
 
 export function InstitutionProfile({ slug }: { slug: string }) {
-  const i = institutions.find((x) => x.slug === slug);
+  const i = findInstitution(slug);
   if (!i) return <NotFound what="institution" />;
   const op = getOrg(i.operator);
   const prj = i.projectSlug ? getProject(i.projectSlug) : undefined;
@@ -252,6 +268,12 @@ export function InstitutionProfile({ slug }: { slug: string }) {
               <ul className="rel-list panel" style={{ padding: '4px 16px' }}>{siblings.map((s) => <li key={s.slug}><Link to={`/institution/${s.slug}`}>{s.name}</Link><span className="small muted">{fmtNum(s.capacity)} seats</span></li>)}</ul>
             </section>
           )}
+          <section><h2 style={{ fontSize: 17, marginBottom: 10 }}>Field history and sources</h2>
+            <FieldHistoryTable entityId={i.id} facts={[
+              { field: 'capacity', label: 'Capacity', value: fmtNum(i.capacity), confidence: i.confidence, sourceId: i.country === 'AE' ? 'src-ae-reg' : i.country === 'SA' ? 'src-sa-reg' : 'src-afr-edu', effectiveDate: `${i.yearOpened}-09-01`, verifiedAt: i.lastVerified, verifiedBy: 'R. Editor (demo)' },
+              { field: 'enrolment', label: 'Enrolment', value: fmtNum(i.enrolment), confidence: i.confidence, sourceId: i.country === 'AE' ? 'src-ae-reg' : i.country === 'SA' ? 'src-sa-reg' : 'src-afr-edu', effectiveDate: '2026-09-01', verifiedAt: i.lastVerified, verifiedBy: 'R. Editor (demo)' },
+            ]} />
+          </section>
           <CorrectionLink page={`/institution/${i.slug}`} />
         </div>
         <aside className="c4" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

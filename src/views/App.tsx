@@ -12,6 +12,7 @@ import {
 import { DirectoryIndex, InstitutionProfile, OrgProfile } from './directory';
 import { CountryPage, IntelligenceIndex } from './intelligence';
 import { EnquireHub, EnquiryPage, NewsletterPage } from './enquire';
+import { MarketMonitor, SearchPage, SectorIndex, SectorPage } from './discover';
 
 /** Route table mirrors the PRD v1.1 sitemap (section 5). */
 function Frame() {
@@ -25,7 +26,7 @@ function Routes() {
   const [a, b, c] = parts;
   switch (a) {
     case undefined: return <Home />;
-    case 'news': return b === 'topic' && c ? <NewsIndex key={path} /> : b ? <ArticleView key={b} slug={b} /> : <NewsIndex key={path} />;
+    case 'news': return b === 'topic' && c ? <NewsIndex key={path} topicSlugParam={c} /> : b ? <ArticleView key={b} slug={b} /> : <NewsIndex key={path} />;
     case 'projects': return b ? <ProjectDetail key={b} slug={b} /> : <ProjectsIndex />;
     case 'deals': return b ? <DealDetail key={b} slug={b} /> : <DealsIndex />;
     case 'opportunities':
@@ -35,7 +36,10 @@ function Routes() {
       if (b === 'requirements') return c === 'submit' ? <SubmitRequirement /> : c ? <RequirementDetail key={c} refId={c} /> : <RequirementsIndex />;
       if (b === 'tenders') return c ? <TenderDetail key={c} slug={c} /> : <TendersIndex />;
       return <OpportunityDetail key={b} refId={b} />;
-    case 'intelligence': return b ? <ArticleView key={b} slug={b} /> : <IntelligenceIndex />;
+    case 'intelligence': return b === 'monitor' ? <MarketMonitor key={path} /> : b ? <ArticleView key={b} slug={b} /> : <IntelligenceIndex />;
+    case 'monitor': return <MarketMonitor key={path} />;
+    case 'search': return <SearchPage key={path} />;
+    case 'sector': return b ? <SectorPage key={b} slug={b} /> : <SectorIndex />;
     case 'markets':
     case 'country': return b ? <CountryPage key={b} iso={b} /> : <IntelligenceIndex />;
     case 'directory': return <DirectoryIndex key={path} />;

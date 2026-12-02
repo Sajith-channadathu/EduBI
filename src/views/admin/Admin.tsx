@@ -7,11 +7,11 @@ import { useStore } from '@/lib/store';
 import { articleHref, countryShort, getOrg, orgName } from '@/lib/graph';
 import { daysSince, fmtDate, fmtNum, fmtUsd } from '@/lib/format';
 import { agentLog, agents, reviewTasks, type EnquiryStatus, type ReviewTask } from '@/data/admin';
-import { articles } from '@/data/articles';
-import { countries, sources } from '@/data/countries';
-import { categoryLabels, listings, originInfo, requirements } from '@/data/marketplace';
-import { institutions, organisations } from '@/data/organisations';
-import { deals, projects } from '@/data/projects-deals';
+import { articles } from '@/lib/repo';
+import { countries, sources } from '@/lib/repo';
+import { categoryLabels, listings, originInfo, requirements } from '@/lib/repo';
+import { institutions, organisations } from '@/lib/repo';
+import { deals, projects } from '@/lib/repo';
 import type { ProjectStatus } from '@/data/types';
 import { Conf, DataTable, Kpi, OriginBadge, ProjectStatusTag, StatusTag, Tag } from '@/components/ui';
 
@@ -47,7 +47,7 @@ function AdminProvider({ children }: { children: ReactNode }) {
   const [agentStatus, setAgentStatus] = useState<Record<string, 'Running' | 'Paused' | 'Error'>>(Object.fromEntries(agents.map((a) => [a.id, a.status])));
   const [sourcePerm, setSourcePerm] = useState<Record<string, string>>(Object.fromEntries(sources.map((s) => [s.id, s.permission])));
   const [articleStatus, setArticleStatus] = useState<Record<string, string>>({});
-  const [listingFlow, setListingFlow] = useState<Record<string, Workflow>>({ 'EBI-OPP-1016': 'In review' });
+  const [listingFlow, setListingFlow] = useState<Record<string, Workflow>>({ 'EBI-OPP-1017': 'In review' });
   const [verified, setVerified] = useState<Record<string, string>>({});
   const [projStatus, setProjStatus] = useState<Record<string, ProjectStatus>>({});
   const [settings, setSettings] = useState<Record<string, boolean>>({ twoPerson: true, autoNews: false, autoDirectory: false, agentsEnabled: true, weeklyDigest: true, budgetAlert: true });
@@ -570,7 +570,7 @@ function Verification() {
 function ListingsAdmin() {
   const { listingFlow, setListing, settings } = useAdmin();
   const rows = [
-    { ref: 'EBI-OPP-1016', title: 'Nursery group for sale, Abu Dhabi', category: 'SALE' as const, origin: 'authorised_third_party' as const, country: 'AE' as const, expires: '—', base: 'Draft' as Workflow },
+    { ref: 'EBI-OPP-1017', title: 'Nursery group for sale, Abu Dhabi', category: 'SALE' as const, origin: 'authorised_third_party' as const, country: 'AE' as const, expires: '—', base: 'Draft' as Workflow },
     ...listings.map((l) => ({ ref: l.ref, title: l.title, category: l.category, origin: l.origin, country: l.country, expires: fmtDate(l.expires), base: (l.status === 'Live' ? 'Published' : l.status) as Workflow })),
   ];
   const next: Record<Workflow, Workflow[]> = {
@@ -580,7 +580,7 @@ function ListingsAdmin() {
     <div className="admin-stack">
       <div className="notice small">Workflow: draft → review → approve (second person{settings.twoPerson ? ', required' : ''}) → publish, with a 6-month expiry. A listing cannot publish without an origin; authorised listings need an authority record and publicly reported ones need a source URL (AC-MKT-16.1).</div>
       <DataTable rows={rows} rowKey={(r) => r.ref} columns={[
-        { key: 'r', label: 'Listing', render: (r) => <><span className="ref">{r.ref}</span><div>{r.ref === 'EBI-OPP-1016' ? <b>{r.title}</b> : <Link to={`/opportunities/${r.ref}`} className="title">{r.title}</Link>}</div><div className="sub">{categoryLabels[r.category]} · {countryShort(r.country)}</div></> },
+        { key: 'r', label: 'Listing', render: (r) => <><span className="ref">{r.ref}</span><div>{r.ref === 'EBI-OPP-1017' ? <b>{r.title}</b> : <Link to={`/opportunities/${r.ref}`} className="title">{r.title}</Link>}</div><div className="sub">{categoryLabels[r.category]} · {countryShort(r.country)}</div></> },
         { key: 'o', label: 'Origin', render: (r) => <OriginBadge o={r.origin} /> },
         { key: 'au', label: 'Authority / source', render: (r) => <span className="small">{r.origin === 'publicly_reported' ? 'Source URL recorded' : r.origin === 'olmec_mandate' ? 'Olmec mandate letter' : 'Call or document recorded'} ✓</span> },
         { key: 'e', label: 'Expires', render: (r) => <span className="nowrap small">{r.expires}</span> },

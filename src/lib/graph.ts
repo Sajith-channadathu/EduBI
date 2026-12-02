@@ -1,10 +1,9 @@
 // Linked-intelligence helpers. Every page reads the same structured records and
 // derives its related items here, so one record shows up everywhere it is relevant.
-import { articles } from '@/data/articles';
-import { countries } from '@/data/countries';
-import { categoryLabels, listings, requirements, tenders } from '@/data/marketplace';
-import { changeEvents, institutions, organisations, relationships } from '@/data/organisations';
-import { deals, projects } from '@/data/projects-deals';
+import {
+  articles, categoryLabels, changeEvents, countries, deals, findArticle, findCountry, findDeal, findInstitution, findListing, findOrg, findProject, findRequirement, findTender,
+  institutions, listings, organisations, projects, relationships, requirements, sameEntity, tenders,
+} from './repo';
 import type { CountryCode, EntityKind, EntityRef, Region } from '@/data/types';
 
 export const GCC: CountryCode[] = ['AE', 'SA', 'QA', 'KW', 'BH', 'OM'];
@@ -22,15 +21,16 @@ export function inRegion(c: CountryCode | CountryCode[], region: Region): boolea
   return list.includes(region);
 }
 
-export const getOrg = (s: string) => organisations.find((o) => o.slug === s);
-export const getInstitution = (s: string) => institutions.find((o) => o.slug === s);
-export const getProject = (s: string) => projects.find((o) => o.slug === s);
-export const getDeal = (s: string) => deals.find((o) => o.slug === s);
-export const getListing = (s: string) => listings.find((o) => o.ref === s);
-export const getRequirement = (s: string) => requirements.find((o) => o.ref === s);
-export const getTender = (s: string) => tenders.find((o) => o.slug === s);
-export const getArticle = (s: string) => articles.find((o) => o.slug === s);
-export const getCountry = (iso: string) => countries.find((c) => c.iso === iso.toUpperCase());
+// Lookups accept a permanent ID, the current slug or a historical slug (FR-DATA-10).
+export const getOrg = findOrg;
+export const getInstitution = findInstitution;
+export const getProject = findProject;
+export const getDeal = findDeal;
+export const getListing = findListing;
+export const getRequirement = findRequirement;
+export const getTender = findTender;
+export const getArticle = findArticle;
+export const getCountry = findCountry;
 export const countryName = (iso: CountryCode) => getCountry(iso)?.name ?? iso;
 export const countryShort = (iso: CountryCode) => (iso === 'AE' ? 'UAE' : iso === 'SA' ? 'Saudi Arabia' : countryName(iso));
 export const orgName = (s?: string) => (s ? getOrg(s)?.name ?? s : '—');
@@ -44,15 +44,16 @@ export function articleHref(slug: string): string {
 
 export function entityHref(r: EntityRef): string {
   switch (r.kind) {
-    case 'org': return `/org/${r.id}`;
-    case 'institution': return `/institution/${r.id}`;
-    case 'project': return `/projects/${r.id}`;
-    case 'deal': return `/deals/${r.id}`;
-    case 'listing': return `/opportunities/${r.id}`;
-    case 'requirement': return `/opportunities/requirements/${r.id}`;
-    case 'tender': return `/opportunities/tenders/${r.id}`;
+    // URLs always use the current slug, whatever key the reference holds.
+    case 'org': return `/org/${findOrg(r.id)?.slug ?? r.id}`;
+    case 'institution': return `/institution/${findInstitution(r.id)?.slug ?? r.id}`;
+    case 'project': return `/projects/${findProject(r.id)?.slug ?? r.id}`;
+    case 'deal': return `/deals/${findDeal(r.id)?.slug ?? r.id}`;
+    case 'listing': return `/opportunities/${findListing(r.id)?.ref ?? r.id}`;
+    case 'requirement': return `/opportunities/requirements/${findRequirement(r.id)?.ref ?? r.id}`;
+    case 'tender': return `/opportunities/tenders/${findTender(r.id)?.slug ?? r.id}`;
     case 'country': return `/country/${r.id.toLowerCase()}`;
-    case 'article': return articleHref(r.id);
+    case 'article': return articleHref(findArticle(r.id)?.slug ?? r.id);
   }
 }
 
@@ -75,7 +76,7 @@ export function entityLabel(r: EntityRef): string {
   }
 }
 
-const same = (a: EntityRef, b: EntityRef) => a.kind === b.kind && a.id === b.id;
+const same = sameEntity;
 
 export function articlesMentioning(r: EntityRef) {
   return articles
@@ -128,18 +129,28 @@ export function countryGraph(iso: CountryCode) {
   };
 }
 
+export interface SearchHit { ref: EntityRef; label: string; sub: string; group: string }
+
+/** Global search across every entity type, grouped for the results page (incl. requirements). */
+export function searchGrouped(q: string): { group: string; hits: SearchHit[] }[] {
+  const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length || q.trim().length < 2) return [];
+  const hit = (...parts: (string | undefined)[]) => { const hay = parts.filter(Boolean).join(' ').toLowerCase(); return terms.every((t) => hay.includes(t)); };
+  const groups: { group: string; hits: SearchHit[] }[] = [
+    { group: 'Organisations', hits: organisations.filter((o) => hit(o.name, o.city, o.description, o.types.join(' '), o.segments.join(' '), o.id)).map((o) => ({ ref: { kind: 'org', id: o.slug }, label: o.name, sub: `${o.types.join(', ')} · ${countryShort(o.country)}`, group: 'Organisations' })) },
+    { group: 'Institutions', hits: institutions.filter((o) => hit(o.name, o.city, o.curricula.join(' '), o.segment)).map((o) => ({ ref: { kind: 'institution', id: o.slug }, label: o.name, sub: `${o.segment} · ${o.city}`, group: 'Institutions' })) },
+    { group: 'Projects', hits: projects.filter((o) => hit(o.name, o.city, o.description, o.segment, o.status)).map((o) => ({ ref: { kind: 'project', id: o.slug }, label: o.name, sub: `${o.status} · opens ${o.openingYear}`, group: 'Projects' })) },
+    { group: 'Transactions', hits: deals.filter((o) => hit(o.title, o.summary, o.type, o.segment)).map((o) => ({ ref: { kind: 'deal', id: o.slug }, label: o.title, sub: `${o.type} · ${o.date}`, group: 'Transactions' })) },
+    { group: 'Investment opportunities', hits: listings.filter((o) => hit(o.title, o.ref, o.summary, o.location, categoryLabels[o.category], o.segment)).map((o) => ({ ref: { kind: 'listing', id: o.ref }, label: o.title, sub: `${categoryLabels[o.category]} · ${o.ref}`, group: 'Investment opportunities' })) },
+    { group: 'Investor and operator requirements', hits: requirements.filter((o) => hit(o.title, o.ref, o.summary, o.requirementType, o.segments.join(' '), o.dealTypes.join(' '))).map((o) => ({ ref: { kind: 'requirement', id: o.ref }, label: o.title, sub: `${o.requirementType} requirement · ${o.ticketBand}`, group: 'Investor and operator requirements' })) },
+    { group: 'Tenders', hits: tenders.filter((o) => hit(o.title, o.summary, o.issuer, o.category)).map((o) => ({ ref: { kind: 'tender', id: o.slug }, label: o.title, sub: `${o.status} · deadline ${o.deadline}`, group: 'Tenders' })) },
+    { group: 'News, analysis and interviews', hits: articles.filter((o) => hit(o.headline, o.standfirst, o.topic, o.interviewee?.name)).map((o) => ({ ref: { kind: 'article', id: o.slug }, label: o.headline, sub: `${o.type === 'intelligence' ? 'Analysis' : o.type === 'interview' ? 'Interview' : 'News'} · ${o.date}`, group: 'News, analysis and interviews' })) },
+    { group: 'Countries', hits: countries.filter((o) => hit(o.name, o.iso)).map((o) => ({ ref: { kind: 'country', id: o.iso }, label: o.name, sub: o.coverage === 'primary' ? 'Full coverage' : 'Selected coverage', group: 'Countries' })) },
+  ];
+  return groups.filter((g) => g.hits.length);
+}
+
+/** Flat top results for the header search dropdown. */
 export function searchAll(q: string) {
-  const t = q.trim().toLowerCase();
-  if (t.length < 2) return [] as { ref: EntityRef; label: string; sub: string }[];
-  const hit = (s: string) => s.toLowerCase().includes(t);
-  const out: { ref: EntityRef; label: string; sub: string }[] = [];
-  organisations.filter((o) => hit(o.name) || hit(o.city)).forEach((o) => out.push({ ref: { kind: 'org', id: o.slug }, label: o.name, sub: `${o.types.join(', ')} · ${countryShort(o.country)}` }));
-  institutions.filter((o) => hit(o.name)).forEach((o) => out.push({ ref: { kind: 'institution', id: o.slug }, label: o.name, sub: `Institution · ${o.city}` }));
-  projects.filter((o) => hit(o.name) || hit(o.city)).forEach((o) => out.push({ ref: { kind: 'project', id: o.slug }, label: o.name, sub: `Project · ${o.status}` }));
-  deals.filter((o) => hit(o.title)).forEach((o) => out.push({ ref: { kind: 'deal', id: o.slug }, label: o.title, sub: `Transaction · ${o.type}` }));
-  listings.filter((o) => hit(o.title) || hit(o.ref)).forEach((o) => out.push({ ref: { kind: 'listing', id: o.ref }, label: o.title, sub: `Opportunity · ${categoryLabels[o.category]}` }));
-  tenders.filter((o) => hit(o.title)).forEach((o) => out.push({ ref: { kind: 'tender', id: o.slug }, label: o.title, sub: `Tender · ${o.status}` }));
-  articles.filter((o) => hit(o.headline)).forEach((o) => out.push({ ref: { kind: 'article', id: o.slug }, label: o.headline, sub: `Article · ${o.date}` }));
-  countries.filter((o) => hit(o.name)).forEach((o) => out.push({ ref: { kind: 'country', id: o.iso }, label: o.name, sub: `Country · ${o.coverage === 'primary' ? 'Full coverage' : 'Selected coverage'}` }));
-  return out.slice(0, 12);
+  return searchGrouped(q).flatMap((g) => g.hits.slice(0, 3)).slice(0, 10);
 }

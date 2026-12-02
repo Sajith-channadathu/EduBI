@@ -1,11 +1,15 @@
 'use client';
+import { findProject, findDeal } from '@/lib/repo';
 import { useMemo, useState } from 'react';
-import { Link } from '@/lib/router';
+import { Link, useRoute } from '@/lib/router';
+import { filterDeals, filterProjects, useCountryFilter } from '@/lib/filters';
+import { CountrySelect, FilterBar } from '@/components/FilterBar';
+import { dealTypes, sectors } from '@/data/taxonomy';
 import { useStore } from '@/lib/store';
 import { articlesMentioning, countryShort, getInstitution, getListing, getOrg, inRegion, listingsLinkedTo, orgName } from '@/lib/graph';
 import { fmtDate, fmtMoney, fmtNum, fmtUsd } from '@/lib/format';
-import { countries, sources } from '@/data/countries';
-import { deals, projects } from '@/data/projects-deals';
+import { countries, sources } from '@/lib/repo';
+import { deals, projects } from '@/lib/repo';
 import type { EntityRef, ProjectStatus } from '@/data/types';
 import { Bars, Conf, Crumbs, DataTable, DemoNote, Kpi, ProjectStatusTag, StatusTag, Tag } from '@/components/ui';
 import { AdvisoryPrompt, ArticleList, CorrectionLink, LinkedRecords, SideBox, SourceList } from '@/components/related';
@@ -17,44 +21,44 @@ const STATUSES: ProjectStatus[] = ['Announced', 'Planning approved', 'Under cons
 
 export function ProjectsIndex() {
   const { region } = useStore();
-  const [country, setCountry] = useState('');
+  const { query } = useRoute();
+  const cf = useCountryFilter(query.get('country') ?? '');
   const [type, setType] = useState('');
   const [status, setStatus] = useState('');
   const [year, setYear] = useState('');
-  const [segment, setSegment] = useState('');
-  const base = projects.filter((p) => inRegion(p.country, region));
-  const list = useMemo(() => base
-    .filter((p) => !country || p.country === country)
-    .filter((p) => !type || p.type === type)
-    .filter((p) => !status || p.status === status)
-    .filter((p) => !year || String(p.openingYear) === year)
-    .filter((p) => !segment || p.segment === segment), [base, country, type, status, year, segment]);
+  const [segment, setSegment] = useState(query.get('sector') ? sectors.find((s) => s.slug === query.get('sector'))?.segment ?? '' : '');
+  const list = filterProjects(projects, { region, country: cf.country, type, status, year, segment });
   const pipe = list.filter((p) => p.status !== 'Opened' && p.status !== 'Cancelled');
   const years = [...new Set(projects.map((p) => p.openingYear))].sort();
   const byYear = years.map((y) => ({ label: String(y), value: pipe.filter((p) => p.openingYear === y).reduce((s, p) => s + p.capacity, 0) })).filter((x) => x.value);
-
+  const active = [
+    ...(cf.country && !cf.locked ? [{ label: countryShort(cf.country as never), clear: () => cf.setCountry('') }] : []),
+    ...(type ? [{ label: type, clear: () => setType('') }] : []),
+    ...(segment ? [{ label: segment, clear: () => setSegment('') }] : []),
+    ...(status ? [{ label: status, clear: () => setStatus('') }] : []),
+    ...(year ? [{ label: `Opens ${year}`, clear: () => setYear('') }] : []),
+  ];
   return (
     <div className="page"><div className="wrap">
       <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Projects' }]} />
       <div className="page-head"><div><h1>Projects and new institutions tracker</h1><p>New schools, universities, branch campuses and expansions, with status history and a source for every change.</p></div><DemoNote /></div>
-      <RegionNote />
       <div className="kpis" style={{ marginBottom: 16 }}>
         <Kpi label="Projects shown" value={fmtNum(list.length)} />
         <Kpi label="Seats in pipeline" value={fmtNum(pipe.reduce((s, p) => s + p.capacity, 0))} note="Excludes opened and cancelled" />
         <Kpi label="Under construction" value={fmtNum(list.filter((p) => p.status === 'Under construction').length)} />
         <Kpi label="Seeking a partner" value={fmtNum(list.filter((p) => p.partnerSought).length)} note="Linked to an opportunity" />
       </div>
-      <div className="filters">
-        <label>Country<select value={country} onChange={(e) => setCountry(e.target.value)}><option value="">All</option>{countries.map((c) => <option key={c.iso} value={c.iso}>{c.name}</option>)}</select></label>
+      <FilterBar active={active} count={`${list.length} projects`} onClearAll={() => { cf.setCountry(''); setType(''); setStatus(''); setYear(''); setSegment(''); }}>
+        <CountrySelect value={cf.country} onChange={cf.setCountry} options={cf.options} locked={cf.locked} />
         <label>Type<select value={type} onChange={(e) => setType(e.target.value)}><option value="">All</option>{['New school', 'University', 'Branch campus', 'Expansion', 'Refurbishment'].map((s) => <option key={s}>{s}</option>)}</select></label>
-        <label>Segment<select value={segment} onChange={(e) => setSegment(e.target.value)}><option value="">All</option>{['K-12', 'Early years', 'Higher education', 'Vocational'].map((s) => <option key={s}>{s}</option>)}</select></label>
+        <label>Sector<select value={segment} onChange={(e) => setSegment(e.target.value)}><option value="">All</option>{sectors.map((s) => <option key={s.slug} value={s.segment}>{s.label}</option>)}</select></label>
         <label>Status<select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All</option>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></label>
         <label>Opening year<select value={year} onChange={(e) => setYear(e.target.value)}><option value="">All</option>{years.map((y) => <option key={y}>{y}</option>)}</select></label>
-      </div>
+      </FilterBar>
       <div className="grid">
         <div className="c9">
           <DataTable
-            rows={list} rowKey={(p) => p.slug} initialSort={{ key: 'opens', dir: 1 }}
+            rows={list} rowKey={(p) => p.id} initialSort={{ key: 'opens', dir: 1 }}
             columns={[
               { key: 'name', label: 'Project', sort: (p) => p.name, render: (p) => (<><Link to={`/projects/${p.slug}`} className="title">{p.name}</Link><div className="sub">{p.type} · {p.segment}{p.partnerSought ? ' · Partner sought' : ''}</div></>) },
               { key: 'operator', label: 'Operator / developer', render: (p) => (<>{p.operator ? <Link to={`/org/${p.operator}`}>{orgName(p.operator)}</Link> : <span className="muted">Operator sought</span>}{p.developer && <div className="sub">Dev: <Link to={`/org/${p.developer}`}>{orgName(p.developer)}</Link></div>}</>) },
@@ -82,7 +86,7 @@ export function ProjectsIndex() {
 }
 
 export function ProjectDetail({ slug }: { slug: string }) {
-  const p = projects.find((x) => x.slug === slug);
+  const p = findProject(slug);
   if (!p) return <NotFound what="project" />;
   const ref: EntityRef = { kind: 'project', id: p.slug };
   const opp = p.partnerSought ? getListing(p.partnerSought) : undefined;
@@ -102,7 +106,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
     <>
       <div className="detail-head"><div className="wrap">
         <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Projects', to: '/projects' }, { label: countryShort(p.country), to: `/country/${p.country.toLowerCase()}` }]} />
-        <div className="meta" style={{ marginBottom: 8 }}><ProjectStatusTag s={p.status} /><Tag tone="plain">{p.type}</Tag><Tag tone="plain">{p.segment}</Tag><span>Confidence <Conf c={p.confidence} /></span><DemoNote text="Fictional project" /></div>
+        <div className="meta" style={{ marginBottom: 8 }}><ProjectStatusTag s={p.status} /><Tag tone="plain">{p.type}</Tag><Tag tone="plain">{p.segment}</Tag><span>Confidence <Conf c={p.confidence} /></span><span className="ref" title="Permanent internal ID">ID {p.id}</span><DemoNote text="Fictional project" /></div>
         <h1>{p.name}</h1>
         <p className="lede">{p.description}</p>
         <div className="facts">
@@ -111,7 +115,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
           <div><div className="label">Location</div><div className="value">{p.city}, <Link to={`/country/${p.country.toLowerCase()}`}>{countryShort(p.country)}</Link></div></div>
           <div><div className="label">Planned capacity</div><div className="value">{fmtNum(p.capacity)} seats</div></div>
           <div><div className="label">Opening</div><div className="value">{p.openingYear}</div></div>
-          <div><div className="label">Investment</div><div className="value">{p.investment ? `${fmtMoney(p.investment)} (${fmtUsd(p.investment)})` : 'Not public'}</div></div>
+          <div><div className="label">Investment</div><div className="value">{p.investment ? <>{fmtMoney(p.investment)} ({fmtUsd(p.investment)})<div className="small muted">FX rate as of {fmtDate(p.investment.fxDate)}</div></> : 'Not public'}</div></div>
           <div><div className="label">Curricula</div><div className="value">{p.curricula.join(', ')}</div></div>
         </div>
       </div></div>
@@ -171,7 +175,7 @@ function DealsTable({ rows }: { rows: typeof deals }) {
         { key: 'deal', label: 'Transaction', sort: (d) => d.title, render: (d) => (<><Link to={`/deals/${d.slug}`} className="title">{d.title}</Link><div className="sub">{d.segment} · {countryShort(d.country)}</div></>) },
         { key: 'type', label: 'Type', sort: (d) => d.type, render: (d) => <Tag tone="plain">{d.type}</Tag> },
         { key: 'stake', label: 'Stake', num: true, sort: (d) => d.stake ?? 0, render: (d) => (d.stake ? `${d.stake}%` : '—') },
-        { key: 'value', label: 'Value (USD)', num: true, sort: (d) => d.value?.usd ?? -1, render: (d) => (d.value ? fmtUsd(d.value) : <span className="muted">Undisclosed</span>) },
+        { key: 'value', label: 'Value (USD)', num: true, sort: (d) => d.value?.usd ?? -1, render: (d) => (d.value ? <>{fmtUsd(d.value)}<div className="sub">FX {fmtDate(d.value.fxDate)}</div></> : <span className="muted">Undisclosed</span>) },
         { key: 'status', label: 'Status', render: (d) => <StatusTag s={d.status} /> },
       ]}
     />
@@ -180,35 +184,34 @@ function DealsTable({ rows }: { rows: typeof deals }) {
 
 export function DealsIndex() {
   const { region } = useStore();
-  const [country, setCountry] = useState('');
+  const cf = useCountryFilter();
   const [type, setType] = useState('');
   const [segment, setSegment] = useState('');
   const [party, setParty] = useState('');
-  const list = deals
-    .filter((d) => inRegion(d.country, region))
-    .filter((d) => !country || d.country === country)
-    .filter((d) => !type || d.type === type)
-    .filter((d) => !segment || d.segment === segment)
-    .filter((d) => !party || [d.target, ...d.acquirers].some((s) => orgName(s).toLowerCase().includes(party.toLowerCase())));
+  const list = filterDeals(deals, { region, country: cf.country, type, segment, party, partyName: orgName });
   const value = list.reduce((s, d) => s + (d.value?.usd ?? 0), 0);
-  const types = ['Acquisition', 'Minority investment', 'Joint venture', 'Funding round', 'Merger'];
+  const active = [
+    ...(party ? [{ label: `Party: ${party}`, clear: () => setParty('') }] : []),
+    ...(cf.country && !cf.locked ? [{ label: countryShort(cf.country as never), clear: () => cf.setCountry('') }] : []),
+    ...(type ? [{ label: type, clear: () => setType('') }] : []),
+    ...(segment ? [{ label: segment, clear: () => setSegment('') }] : []),
+  ];
   return (
     <div className="page"><div className="wrap">
       <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Deals' }]} />
-      <div className="page-head"><div><h1>Transactions database</h1><p>M&amp;A, investments, joint ventures and funding rounds in education. Values appear only where a source states them.</p></div><DemoNote /></div>
-      <RegionNote />
+      <div className="page-head"><div><h1>Transactions database</h1><p>M&amp;A, investments, joint ventures and funding rounds in education. Values appear only where a source states them, with the exchange-rate date for the USD equivalent.</p></div><DemoNote /></div>
       <div className="kpis" style={{ marginBottom: 16 }}>
         <Kpi label="Transactions" value={fmtNum(list.length)} />
         <Kpi label="Disclosed value" value={`USD ${fmtNum(Math.round(value))}m`} note={`${list.filter((d) => d.value).length} of ${list.length} disclosed`} />
         <Kpi label="Acquisitions" value={fmtNum(list.filter((d) => d.type === 'Acquisition').length)} />
         <Kpi label="Minority and growth" value={fmtNum(list.filter((d) => d.type === 'Minority investment' || d.type === 'Funding round').length)} />
       </div>
-      <div className="filters">
+      <FilterBar active={active} count={`${list.length} transactions`} onClearAll={() => { setParty(''); cf.setCountry(''); setType(''); setSegment(''); }}>
         <label className="grow">Party name<input value={party} onChange={(e) => setParty(e.target.value)} placeholder="Target, acquirer or investor" /></label>
-        <label>Country<select value={country} onChange={(e) => setCountry(e.target.value)}><option value="">All</option>{countries.map((c) => <option key={c.iso} value={c.iso}>{c.name}</option>)}</select></label>
-        <label>Deal type<select value={type} onChange={(e) => setType(e.target.value)}><option value="">All</option>{types.map((s) => <option key={s}>{s}</option>)}</select></label>
-        <label>Segment<select value={segment} onChange={(e) => setSegment(e.target.value)}><option value="">All</option>{['K-12', 'Early years', 'Higher education', 'EdTech', 'Vocational'].map((s) => <option key={s}>{s}</option>)}</select></label>
-      </div>
+        <CountrySelect value={cf.country} onChange={cf.setCountry} options={cf.options} locked={cf.locked} />
+        <label>Deal type<select value={type} onChange={(e) => setType(e.target.value)}><option value="">All</option>{dealTypes.map((s) => <option key={s}>{s}</option>)}</select></label>
+        <label>Sector<select value={segment} onChange={(e) => setSegment(e.target.value)}><option value="">All</option>{sectors.map((s) => <option key={s.slug} value={s.segment}>{s.label}</option>)}</select></label>
+      </FilterBar>
       <DealsTable rows={list} />
       <p className="source-line">Full history is free until paid plans launch (R3). Every transaction needs at least one source and editor approval (AC-INT-02.1).</p>
     </div></div>
@@ -216,7 +219,7 @@ export function DealsIndex() {
 }
 
 export function DealDetail({ slug }: { slug: string }) {
-  const d = deals.find((x) => x.slug === slug);
+  const d = findDeal(slug);
   if (!d) return <NotFound what="transaction" />;
   const parties = [d.target, ...d.acquirers];
   const relProjects = projects.filter((p) => parties.some((s) => p.operator === s || p.developer === s));
@@ -233,7 +236,7 @@ export function DealDetail({ slug }: { slug: string }) {
     <>
       <div className="detail-head"><div className="wrap">
         <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Deals', to: '/deals' }]} />
-        <div className="meta" style={{ marginBottom: 8 }}><Tag tone="plain">{d.type}</Tag><StatusTag s={d.status} /><Tag tone="plain">{d.segment}</Tag><span>Confidence <Conf c={d.confidence} /></span><DemoNote text="Fictional transaction" /></div>
+        <div className="meta" style={{ marginBottom: 8 }}><Tag tone="plain">{d.type}</Tag><StatusTag s={d.status} /><Tag tone="plain">{d.segment}</Tag><span>Confidence <Conf c={d.confidence} /></span><span className="ref" title="Permanent internal ID">ID {d.id}</span><DemoNote text="Fictional transaction" /></div>
         <h1>{d.title}</h1>
         <p className="lede">{d.summary}</p>
         <div className="facts">
@@ -241,7 +244,7 @@ export function DealDetail({ slug }: { slug: string }) {
           <div><div className="label">Target</div><div className="value"><Link to={`/org/${d.target}`}>{orgName(d.target)}</Link></div></div>
           <div><div className="label">{d.type === 'Funding round' ? 'Lead investor' : d.type === 'Joint venture' ? 'JV partner' : 'Acquirer / investor'}</div><div className="value">{d.acquirers.map((a) => <Link key={a} to={`/org/${a}`}>{orgName(a)}</Link>)}</div></div>
           <div><div className="label">Value</div><div className="value">{d.value ? `${fmtMoney(d.value)}` : 'Undisclosed'}</div></div>
-          <div><div className="label">USD equivalent</div><div className="value">{fmtUsd(d.value)}</div></div>
+          <div><div className="label">USD equivalent</div><div className="value">{fmtUsd(d.value)}{d.value && <div className="small muted">Rate as of {fmtDate(d.value.fxDate)}</div>}</div></div>
           <div><div className="label">Stake</div><div className="value">{d.stake ? `${d.stake}%` : '—'}</div></div>
           <div><div className="label">Country</div><div className="value"><Link to={`/country/${d.country.toLowerCase()}`}>{countryShort(d.country)}</Link></div></div>
           <div><div className="label">Advisers</div><div className="value">{d.advisers?.length ? d.advisers.map((a) => <Link key={a} to={`/org/${a}`}>{orgName(a)}</Link>) : '—'}</div></div>

@@ -27,7 +27,7 @@ export function EnquiryForm({ type, related, title, intro, extra, disclosure, su
     const ref = addEnquiry({
       type, related,
       name: String(f.get('name')), organisation: String(f.get('organisation')), role: String(f.get('role')),
-      email: String(f.get('email')), country: String(f.get('country')),
+      email: String(f.get('email')), country: String(f.get('country') || 'Not given'),
       message: [String(f.get('message') || ''), extras].filter(Boolean).join('\n'),
     });
     setDone(ref);

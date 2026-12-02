@@ -3,7 +3,7 @@ import { RouterProvider, useRoute } from '@/lib/router';
 import { StoreProvider } from '@/lib/store';
 import { Shell } from '@/components/Shell';
 import { Home } from './Home';
-import { Placeholder } from './Placeholder';
+import { AdminApp } from './admin/Admin';
 import { ArticleView, InterviewsIndex, NewsIndex, NotFound } from './news';
 import { DealDetail, DealsIndex, ProjectDetail, ProjectsIndex } from './projects-deals';
 import {
@@ -14,6 +14,12 @@ import { CountryPage, IntelligenceIndex } from './intelligence';
 import { EnquireHub, EnquiryPage, NewsletterPage } from './enquire';
 
 /** Route table mirrors the PRD v1.1 sitemap (section 5). */
+function Frame() {
+  const { parts } = useRoute();
+  if (parts[0] === 'admin') return <AdminApp />;
+  return <Shell><Routes /></Shell>;
+}
+
 function Routes() {
   const { parts, path } = useRoute();
   const [a, b, c] = parts;
@@ -38,7 +44,6 @@ function Routes() {
     case 'interviews': return b ? <ArticleView key={b} slug={b} /> : <InterviewsIndex />;
     case 'newsletter': return <NewsletterPage />;
     case 'enquire': return b ? <EnquiryPage key={path} kind={b} /> : <EnquireHub />;
-    case 'admin': return <Placeholder />;
     default: return <NotFound />;
   }
 }
@@ -47,9 +52,7 @@ export function App() {
   return (
     <StoreProvider>
       <RouterProvider>
-        <Shell>
-          <Routes />
-        </Shell>
+        <Frame />
       </RouterProvider>
     </StoreProvider>
   );

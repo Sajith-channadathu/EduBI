@@ -6,7 +6,7 @@
 // TAVILY_API_KEY. Nothing is published: the output is a cycle file the admin reviews.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { db } from '@/lib/repo';
+import { applySnapshot, db } from '@/lib/repo';
 import { runCycle } from '@/lib/engine/cycle';
 import { rulesEnricher } from '@/lib/engine/enrich';
 import { ClaudeEnricher } from '@/lib/engine/llm';
@@ -58,6 +58,8 @@ async function main() {
   const classifier = args.classifier ?? (paidOk && process.env.ANTHROPIC_API_KEY ? 'claude' : 'rules');
   const enricher = classifier === 'claude' ? new ClaudeEnricher(undefined, 8, (m) => console.warn(m)) : rulesEnricher;
 
+  // The local app passes its current database records, so matching uses what the editor has approved so far.
+  if (args.state) applySnapshot(JSON.parse(readFileSync(args.state, 'utf8')));
   const targets: MatchTarget[] = [
     ...db.organisations.map((o) => ({ id: o.id, label: o.name, kind: 'org' as const, aliases: [o.slug.replace(/-/g, ' ')] })),
     ...db.institutions.map((i) => ({ id: i.id, label: i.name, kind: 'institution' as const, aliases: [] })),

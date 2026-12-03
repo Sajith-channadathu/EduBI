@@ -29,3 +29,22 @@
 
 ## Not tested
 - Live API calls to Claude, Brave and Tavily. There is no key, and Brave and Tavily are blocked by the network policy. See UNRESOLVED-ISSUES.
+
+## Deployment update tests (3 December 2026)
+
+- **Unit tests and type check:** 117 of 117 tests pass, and `tsc --noEmit` reports no errors.
+- **Static package** (`EduBI-Bluehost-Test.zip`, extracted and served by a plain web server, which stands in for Bluehost):
+  - The manual import end-to-end test passes: it creates a curated article, an organisation and a project.
+  - The engine end-to-end test passes.
+  - meta robots is `noindex, nofollow`, and there are no page errors.
+- **Local app** (PostgreSQL 16 without pgvector, `scripts/e2e/local.mjs`), all passing:
+  - The first start seeds 204 records.
+  - A manual import is published, and survives a page reload: the article, the organisation, the desk import and the publication history all come back.
+  - The enquiry inbox is stored privately.
+  - From the admin: a simulation cycle runs and is stored, the database is backed up (both .dump and .json), and an update package is exported.
+- **Command-line scripts:**
+  - `setup.mjs` works for a fresh install and for a re-run.
+  - `restore.mjs` restores both .json and .dump backups, and makes a safety backup first.
+  - `run-cycle.mjs` runs in simulation, and refuses `--provider claude` (exit code 3).
+  - The history trigger records edits.
+- **Not tested on real Windows here.** The .bat files are thin wrappers around the Node scripts tested above. Windows-specific paths (finding PostgreSQL under Program Files, opening the browser, Task Scheduler) need a first run on the laptop.

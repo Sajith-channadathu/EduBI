@@ -14,13 +14,14 @@ import type { Candidate, CycleResult, EditorialScore, Hypothesis, Permission, Pu
 import { TODAY } from './format';
 import { commit, db, nextId } from './repo';
 
-export const cycle = cycleJson as unknown as CycleResult;
+/** The latest research cycle. Built in for the static site; the local app replaces it with the latest cycle in its database. */
+export let cycle = cycleJson as unknown as CycleResult;
 export const ACTOR = 'S. Admin (demo)';
 
 export interface AuditEntry { at: string; who: string; action: string; detail?: string }
 export interface Publication { at: string; candidateId: string; articleSlug: string; headline: string; publisher: string; by: string; records: number }
 
-interface DeskState {
+export interface DeskState {
   weights: Weights;
   thresholds: Thresholds;
   overrides: Required<Pick<EditorOverrides, 'rejected' | 'demoted'>> & { pinned: Partial<Record<SlotName, string>>; boosted: Record<string, number> };
@@ -100,6 +101,22 @@ export const desk = {
   version: () => version,
   get: () => state,
   reset() { state = initial(); version += 1; listeners.forEach((l) => l()); },
+  /** Local app: the saved desk (settings, overrides, imports, bundles, audit) as stored in the database. */
+  serialize: (): DeskState => state,
+  load(saved: Partial<DeskState>) { state = { ...initial(), ...saved }; cache = undefined; version += 1; listeners.forEach((l) => l()); },
+  /** Local app: switch to a newer research cycle. Settings, imports and published history are kept;
+   *  overrides and unapplied bundles for candidates that are no longer in the cycle are dropped. */
+  setCycle(next: CycleResult, announce = true) {
+    if (next.id === cycle.id && next.finishedAt === cycle.finishedAt) return;
+    cycle = next; cache = undefined;
+    const ids = new Set(allCandidates().map((c) => c.id));
+    const f = (s: DeskState) => {
+      s.bundles = s.bundles.filter((b) => b.status === 'Applied' || ids.has(b.candidateId));
+      s.overrides = { rejected: s.overrides.rejected.filter((x) => ids.has(x)), demoted: s.overrides.demoted.filter((x) => ids.has(x)), boosted: Object.fromEntries(Object.entries(s.overrides.boosted).filter(([k]) => ids.has(k))), pinned: Object.fromEntries(Object.entries(s.overrides.pinned).filter(([, v]) => v && ids.has(v))) };
+    };
+    if (announce) change('Loaded research cycle', `${next.id}: ${next.candidates.length} candidates`, f);
+    else { f(state); state = { ...state }; version += 1; listeners.forEach((l) => l()); }
+  },
 
   setWeight(k: keyof Weights, v: number) { const old = state.weights[k]; change('Changed scoring weight', `${k}: ${old} → ${v}`, (s) => { s.weights = { ...s.weights, [k]: v }; }); },
   setThreshold(k: keyof Thresholds, v: number) { const old = state.thresholds[k]; change('Changed band threshold', `${k}: ${old} → ${v}`, (s) => { s.thresholds = { ...s.thresholds, [k]: v }; }); },
@@ -185,7 +202,8 @@ export const desk = {
   /** Step 12: publish only what the editor approved. */
   apply(bundleId: string) {
     const b = state.bundles.find((x) => x.id === bundleId)!;
-    const c = allCandidates().find((x) => x.id === b.candidateId)!;
+    const c = allCandidates().find((x) => x.id === b.candidateId);
+    if (!c) throw new Error('This candidate is no longer in the current research cycle.');
     const copy: EngineBundle = { ...b };
     const hyps: Hypothesis[] = [];
     commit((d) => {

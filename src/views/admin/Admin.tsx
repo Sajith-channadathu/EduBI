@@ -13,6 +13,7 @@ import { workflow } from '@/lib/workflow';
 import { WorkflowAdmin } from './Workflow';
 import { ENGINE_SECTIONS, EngineSection } from './Engine';
 import { FeatureStatus } from './FeatureStatus';
+import { LocalAppAdmin } from './LocalApp';
 import { MODE } from '@/lib/mode';
 import { FieldHistoryTable } from '@/components/history';
 import { keyFactsWithProvenance } from '@/lib/repo';
@@ -90,6 +91,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 const SECTIONS: { id: string; label: string; group: string; adm: string }[] = [
   { id: '', label: 'Overview', group: 'Home', adm: 'ADM-01' },
   { id: 'status', label: 'Feature status', group: 'Home', adm: 'Deployment brief §5' },
+  { id: 'local', label: 'Local app and export', group: 'Home', adm: 'Deployment brief §2' },
   { id: 'workflow', label: 'Agent discovery workflow', group: 'Home', adm: 'ADM-05, FR-SRC-11' },
   { id: 'review', label: 'AI content approval queue', group: 'Home', adm: 'ADM-05' },
   { id: 'enquiries', label: 'Enquiry inbox', group: 'Home', adm: 'ADM-18' },
@@ -178,6 +180,7 @@ function AdminLayout() {
           {current.id === 'sources' && <SourcesAdmin />}
           {current.id === 'agents' && <AgentsAdmin />}
           {current.id === 'status' && <FeatureStatus />}
+          {current.id === 'local' && <LocalAppAdmin />}
           {current.id.startsWith('eng-') && <EngineSection id={current.id} />}
         </div>
       </div>

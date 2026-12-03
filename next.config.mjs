@@ -6,6 +6,9 @@
 const local = process.env.EDUBI_TARGET === 'local';
 const nextConfig = {
   ...(local ? {} : { output: 'export', assetPrefix: './' }),
+  // Separate build folders, so the local app can export a Bluehost package while it is running.
+  distDir: local ? '.next' : '.next-static',
+  env: { NEXT_PUBLIC_EDUBI_MODE: local ? 'local' : 'static', NEXT_PUBLIC_EDUBI_PAID_APIS: local && process.env.EDUBI_PAID_APIS === 'approved' ? 'approved' : '' },
   pageExtensions: local ? ['local.ts', 'tsx', 'ts'] : ['tsx', 'ts'],
   images: { unoptimized: true },
   reactStrictMode: true,

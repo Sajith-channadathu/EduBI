@@ -79,3 +79,16 @@ Date: 3 December 2026. The existing portal, design and data are kept. All new re
 ## Tests
 - `tests/engine.test.ts` adds 35 tests. The full suite now has 117 tests, and all pass.
 - `scripts/e2e/engine.mjs` is a browser check of all 15 sections and of the approval flow, at 1440, 768 and 390 px.
+
+## Deployment update (3 December 2026)
+
+- **Bluehost static package.** `scripts/bluehost/build-package.mjs` builds `EduBI-Bluehost-Test.zip`, or `EduBI-Bluehost-Update.zip` with `--update`. Indexing is blocked through robots.txt, meta robots and X-Robots-Tag. The build includes `.htaccess` and scans every file for secrets and private records.
+- **Manual research import.** Admin › Intelligence engine › Manual research import accepts CSV, JSON or pipe-separated lines.
+- **Feature status page.** Admin › Feature status shows what fully works, what is demonstration only, and what is disabled until approval.
+- **Windows local app.**
+  - Runs on Next.js and PostgreSQL. API routes (`route.local.ts`) are built only in the local target.
+  - Every change is saved, and earlier versions are kept in `app_record_history`.
+  - The Admin › Local app and export page offers a simulation cycle, a backup and both Bluehost exports.
+- **Windows scripts:** Install, Start, Backup, Restore, Reset, Run cycle, Schedule cycles and Export (update or full) .bat files.
+- **Optional pgvector.** `db/schema.sql` now installs without pgvector; trigram matching is used instead.
+- **Paid APIs disabled.** All paid APIs stay disabled until the owner approves them. The runner exits with code 3 for paid providers unless `EDUBI_PAID_APIS=approved`.

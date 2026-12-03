@@ -1,6 +1,6 @@
 # Stage 4: unresolved issues and decisions needed
 
-1. **No live run yet.** Live Claude web search and Claude summaries need an Anthropic API key. None was available in the build session. The pilot therefore replays real search results captured on 3 December 2026, and its summaries come from the rules engine. The code path for live runs is complete (`--provider claude`) but has not been exercised against the live API.
+1. **No live run yet: paid APIs are disabled until the owner approves them** (instruction of 3 December 2026). Live Claude web search and Claude summaries are switched off; the runner refuses paid providers unless `EDUBI_PAID_APIS=approved`. The pilot therefore replays real search results captured on 3 December 2026, and its summaries come from the rules engine. The code path for live runs is complete (`--provider claude`) but has not been exercised against the live API.
 2. **Brave and Tavily are blocked here.** This workspace's network policy refuses both APIs with a 403 from the proxy. Both providers are implemented and their response parsing is tested, but neither has made a real call.
 3. **Rules-engine quality.** Without a key, classification and entity extraction run on rules. They work on the recorded results, with known weak spots:
    - Title-case headlines can produce odd entity names.

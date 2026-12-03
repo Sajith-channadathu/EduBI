@@ -1,6 +1,7 @@
 'use client';
 import { RouterProvider, useRoute } from '@/lib/router';
 import { StoreProvider } from '@/lib/store';
+import { LocalSync } from '@/lib/localSync';
 import { Shell } from '@/components/Shell';
 import { Home } from './Home';
 import { AdminApp, AdminProvider } from './admin/Admin';
@@ -55,9 +56,11 @@ function Routes() {
 export function App() {
   return (
     <StoreProvider>
-      <RouterProvider>
-        <AdminProvider><Frame /></AdminProvider>
-      </RouterProvider>
+      <LocalSync>
+        <RouterProvider>
+          <AdminProvider><Frame /></AdminProvider>
+        </RouterProvider>
+      </LocalSync>
     </StoreProvider>
   );
 }

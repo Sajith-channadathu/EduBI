@@ -27,6 +27,8 @@ interface Store {
   updateEnquiry: (ref: string, patch: Partial<Enquiry>) => void;
   subscribers: Subscriber[];
   addSubscriber: (s: Omit<Subscriber, 'consentAt' | 'status'>) => void;
+  /** Local app: replace the enquiry inbox and subscriber list with what the database holds. */
+  hydratePrivate: (enquiries: Enquiry[], subscribers: Subscriber[]) => void;
   dbVersion: number;
 }
 
@@ -76,9 +78,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setEnquiries((list) => list.map((x) => (x.ref === ref ? { ...x, ...patch } : x)));
   }, []);
 
+  const hydratePrivate = useCallback((e: Enquiry[], s: Subscriber[]) => {
+    issued.current = [...new Set([...issued.current, ...e.map((x) => x.ref)])];
+    setEnquiries(e);
+    setSubscribers(s);
+  }, []);
+
   const value = useMemo(
-    () => ({ region, setRegion, enquiries, addEnquiry, updateEnquiry, subscribers, addSubscriber, dbVersion }),
-    [region, setRegion, enquiries, addEnquiry, updateEnquiry, subscribers, addSubscriber, dbVersion],
+    () => ({ region, setRegion, enquiries, addEnquiry, updateEnquiry, subscribers, addSubscriber, hydratePrivate, dbVersion }),
+    [region, setRegion, enquiries, addEnquiry, updateEnquiry, subscribers, addSubscriber, hydratePrivate, dbVersion],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

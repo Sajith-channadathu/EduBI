@@ -15,7 +15,13 @@
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 CREATE EXTENSION IF NOT EXISTS citext;
-CREATE EXTENSION IF NOT EXISTS vector;          -- pgvector, for near-duplicate clustering and entity matching
+-- pgvector (near-duplicate clustering and entity matching) is optional. The standard Windows installer does
+-- not include it, so the embedding columns are added at the end of this file only when it is available.
+DO $$ BEGIN
+  CREATE EXTENSION IF NOT EXISTS vector;
+EXCEPTION WHEN OTHERS THEN
+  RAISE NOTICE 'pgvector not available: embedding columns skipped (matching uses trigram similarity instead).';
+END $$;
 
 -- ---------------------------------------------------------------------------------------------
 -- Part A. Reference data and core entities
@@ -123,8 +129,7 @@ CREATE TABLE organisations (                                -- ENT-ORG
   layer         data_layer NOT NULL DEFAULT 'verified',
   completeness  smallint,
   claimed_by    text REFERENCES users,
-  last_verified date,
-  name_embedding vector(1024)
+  last_verified date
 );
 CREATE INDEX organisations_name_trgm ON organisations USING gin (name gin_trgm_ops);
 
@@ -465,7 +470,6 @@ CREATE TABLE source_documents (                             -- brief 11: one ret
   extracted_text_ref text,                   -- object-store key for permitted extraction only; never republished
   access             text NOT NULL DEFAULT 'open' CHECK (access IN ('open', 'paywalled', 'blocked_robots', 'error')),
   content_hash       bytea,
-  embedding          vector(1024),
   injection_flags    text[] NOT NULL DEFAULT '{}'   -- embedded instructions detected and ignored
 );
 ALTER TABLE project_status_history ADD FOREIGN KEY (source_document_id) REFERENCES source_documents;
@@ -675,3 +679,11 @@ JOIN source_documents d ON d.id = c.source_document_id
 LEFT JOIN publishers p ON p.id = d.publisher_id
 LEFT JOIN editorial_scores s ON s.candidate_id = c.id
   AND s.scoring_model_id = (SELECT id FROM editorial_scoring_models WHERE active);
+
+-- Optional embedding columns (only when pgvector is installed).
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector') THEN
+    ALTER TABLE organisations    ADD COLUMN IF NOT EXISTS name_embedding vector(1024);
+    ALTER TABLE source_documents ADD COLUMN IF NOT EXISTS embedding      vector(1024);
+  END IF;
+END $$;

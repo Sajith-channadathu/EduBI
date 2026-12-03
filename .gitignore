@@ -7,3 +7,6 @@ preview/
 dist/
 .env.local
 backups/
+.next-static/
+data/engine/
+*.bak

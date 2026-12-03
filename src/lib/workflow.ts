@@ -240,6 +240,8 @@ export const workflow = {
   subscribe(l: () => void) { wfListeners.add(l); return () => { wfListeners.delete(l); }; },
   version: () => wfVersion,
   list: () => bundles,
+  /** Local app: restore saved bundles from the database. */
+  load(saved: Bundle[]) { bundles = Array.isArray(saved) ? saved : []; bump(); },
   run(): Bundle {
     // One simulated announcement per session: running again returns the existing bundle
     // (the live agent de-duplicates by source URL in the same way).

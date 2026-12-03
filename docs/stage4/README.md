@@ -28,14 +28,16 @@ The Stage 4 brief is built into the existing EduBI portal. The design and code a
 
 ## Running a cycle
 
+In the Windows local app, use Run-Research-Cycle.bat or Admin › Local app and export (simulation mode, no cost). See docs/local-app/WINDOWS-LOCAL-APP.md.
+
 ```bash
 npm install
 # Replay of the real search results captured on 3 December 2026 (works offline):
 npx tsx scripts/engine/run-cycle.ts --provider fixture:src/data/live/recordings/2026-12-03.json --slot morning --classifier rules
-# Live, once a key is available (the key is read from the environment only):
-ANTHROPIC_API_KEY=... npx tsx scripts/engine/run-cycle.ts --provider claude --slot morning --max-queries 12 --max-usd 2
-# Brave or Tavily, where the network allows them:
-BRAVE_API_KEY=... npx tsx scripts/engine/run-cycle.ts --provider brave,claude
+# Live search is a paid API and stays DISABLED until the owner approves activation.
+# After approval only: set EDUBI_PAID_APIS=approved and the provider key in .env.local, then
+#   npx tsx scripts/engine/run-cycle.ts --provider claude --slot morning --max-queries 12 --max-usd 2
+# Without approval the runner refuses paid providers (exit code 3).
 npm run build   # the portal reads the new cycle file
 ```
 

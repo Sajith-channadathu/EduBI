@@ -21,6 +21,7 @@
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "adm-zip": "^0.5.16",
     "jsdom": "^25.0.1",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",

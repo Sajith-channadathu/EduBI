@@ -7,7 +7,7 @@ const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', arg
 const p = await b.newPage(); await p.setViewport({ width, height: 900 });
 const errors = [];
 p.on('pageerror', (e) => errors.push(e.message));
-const base = 'http://localhost:8765/site/index.html';
+const base = process.env.E2E_BASE || 'http://localhost:8765/site/index.html';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const go = async (h) => { await p.evaluate((x) => { location.hash = x; }, h); await wait(450); };
 const clickText = async (text, tag = 'button') => { const [el] = await p.$$(`xpath/.//${tag}[contains(normalize-space(.), "${text}")]`); if (!el) throw new Error('no ' + tag + ' ' + text); await el.evaluate((e) => e.click()); await wait(250); };

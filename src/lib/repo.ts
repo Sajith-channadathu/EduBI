@@ -8,6 +8,7 @@ import { categoryLabels, listings as seedListings, originInfo, requirements as s
 import { changeEvents as seedChanges, institutions as seedInstitutions, organisations as seedOrgs, relationships as seedRelationships } from '@/data/organisations';
 import { deals as seedDeals, projects as seedProjects } from '@/data/projects-deals';
 import { sectors as seedSectors } from '@/data/taxonomy';
+import exportedState from '@/data/live/exported-state.json';
 import type { CountryCode, EntityKind, EntityRef, FieldVersion, KeyFact, Organisation } from '@/data/types';
 
 export { categoryLabels, originInfo };
@@ -30,6 +31,24 @@ export const db = {
   sectors: seedSectors,
 };
 export type Db = typeof db;
+
+/** Collections that a snapshot may replace (the local app's database, or an export baked into the static site).
+ *  Enquiries and subscribers are never part of a snapshot: they are private and stay in the local database. */
+export const SNAPSHOT_COLLECTIONS = ['organisations', 'institutions', 'projects', 'deals', 'listings', 'requirements', 'tenders', 'articles', 'relationships', 'changeEvents', 'fieldHistory', 'sources'] as const;
+export type SnapshotKey = (typeof SNAPSHOT_COLLECTIONS)[number];
+export type Snapshot = Partial<Record<SnapshotKey, unknown[]>>;
+
+/** Replace collections in place, so every module holding a reference sees the new records. */
+export function applySnapshot(s: Snapshot, d: Db = db) {
+  for (const k of SNAPSHOT_COLLECTIONS) {
+    const rows = s[k];
+    if (Array.isArray(rows) && rows.length) (d[k] as unknown[]).splice(0, (d[k] as unknown[]).length, ...rows);
+  }
+}
+export const snapshotOf = (d: Db = db): Snapshot => Object.fromEntries(SNAPSHOT_COLLECTIONS.map((k) => [k, d[k]])) as Snapshot;
+
+// A static build carries the content exported from the local database (empty in a plain build).
+applySnapshot(((exportedState as { collections?: Snapshot }).collections) ?? {});
 
 // Named collection exports (same array instances as db.*).
 export const organisations = db.organisations;

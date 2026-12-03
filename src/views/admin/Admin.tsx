@@ -12,6 +12,8 @@ import { articles, changeEvents, commit, fieldHistory, sourceName, tenders } fro
 import { workflow } from '@/lib/workflow';
 import { WorkflowAdmin } from './Workflow';
 import { ENGINE_SECTIONS, EngineSection } from './Engine';
+import { FeatureStatus } from './FeatureStatus';
+import { MODE } from '@/lib/mode';
 import { FieldHistoryTable } from '@/components/history';
 import { keyFactsWithProvenance } from '@/lib/repo';
 import { countries, sources } from '@/lib/repo';
@@ -87,6 +89,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 // ---------- Layout ----------
 const SECTIONS: { id: string; label: string; group: string; adm: string }[] = [
   { id: '', label: 'Overview', group: 'Home', adm: 'ADM-01' },
+  { id: 'status', label: 'Feature status', group: 'Home', adm: 'Deployment brief §5' },
   { id: 'workflow', label: 'Agent discovery workflow', group: 'Home', adm: 'ADM-05, FR-SRC-11' },
   { id: 'review', label: 'AI content approval queue', group: 'Home', adm: 'ADM-05' },
   { id: 'enquiries', label: 'Enquiry inbox', group: 'Home', adm: 'ADM-18' },
@@ -151,7 +154,7 @@ function AdminLayout() {
             <h1 style={{ fontSize: 22 }}>{current.label}</h1>
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-            <span className="demo-note">● Prototype: no login, changes stay in this browser tab</span>
+            <Link to="/admin/status" className="demo-note">{MODE === 'local' ? '● Local app: changes saved to the database' : '● Static test site: demonstration, changes stay in this browser tab'}</Link>
             <span className="avatar" title={ME} style={{ width: 34, height: 34, fontSize: 12 }}>SA</span>
           </div>
         </div>
@@ -174,6 +177,7 @@ function AdminLayout() {
           {current.id === 'requirements' && <RequirementsAdmin />}
           {current.id === 'sources' && <SourcesAdmin />}
           {current.id === 'agents' && <AgentsAdmin />}
+          {current.id === 'status' && <FeatureStatus />}
           {current.id.startsWith('eng-') && <EngineSection id={current.id} />}
         </div>
       </div>

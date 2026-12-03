@@ -5,7 +5,8 @@
 import { Fragment, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from '@/lib/router';
 import { fmtDate } from '@/lib/format';
-import { ACTOR, computed, cycle, desk } from '@/lib/engineDesk';
+import { ACTOR, allCandidates, allPublishers, computed, cycle, desk } from '@/lib/engineDesk';
+import { parseManual } from '@/lib/engine/manual';
 import { isDecided, valueOf, type EngineBundle, type EngineItem, type ItemDecision } from '@/lib/engine/apply';
 import { BAND_LABEL } from '@/lib/engine/score';
 import { COMPONENT_LABELS, SCHEDULE, type Thresholds, type Weights } from '@/lib/engine/config';
@@ -16,6 +17,7 @@ import { DataTable, Kpi, Tag } from '@/components/ui';
 export const ENGINE_SECTIONS: { id: string; label: string; adm: string }[] = [
   { id: 'eng-activity', label: 'Discovery activity', adm: 'Brief §9, §10' },
   { id: 'eng-inbox', label: 'Candidate content inbox', adm: 'Brief §9, §12' },
+  { id: 'eng-import', label: 'Manual research import', adm: 'Deployment brief §1' },
   { id: 'eng-featured', label: 'Featured recommendations', adm: 'Brief §5' },
   { id: 'eng-schedule', label: 'Homepage editorial schedule', adm: 'Brief §5, §10' },
   { id: 'eng-scoring', label: 'Editorial scoring', adm: 'Brief §4' },
@@ -32,7 +34,7 @@ export const ENGINE_SECTIONS: { id: string; label: string; adm: string }[] = [
 ];
 
 const useDesk = () => { useSyncExternalStore(desk.subscribe, desk.version, desk.version); return { s: desk.get(), c: computed() }; };
-const cand = (id: string) => cycle.candidates.find((c) => c.id === id);
+const cand = (id: string) => allCandidates().find((c) => c.id === id);
 const BAND_TONE: Record<Band, 'good' | 'accent' | 'info' | 'plain' | 'bad'> = { lead: 'good', featured: 'accent', regular: 'info', database: 'plain', reject: 'bad' };
 const BandTag = ({ b }: { b?: Band }) => (b ? <Tag tone={BAND_TONE[b]} title={BAND_LABEL[b]}>{b}</Tag> : null);
 const CLASS = (k: string) => k.replace(/_/g, ' ');
@@ -51,7 +53,7 @@ function CycleBanner() {
   const { s } = useDesk();
   return (
     <div className={`notice small ${s.paused ? 'warn' : ''}`}>
-      <b>{cycle.id}</b> · {cycle.slot} cycle on {fmtDate(cycle.asOf)} · provider: {cycle.provider} · summaries: {cycle.classifier === 'claude' ? 'Claude' : 'rules engine (no API key yet)'} · status: {cycle.status.replace('_', ' ')}
+      <b>{cycle.id}</b> · {cycle.slot} cycle on {fmtDate(cycle.asOf)} · provider: {cycle.provider} · summaries: {cycle.classifier === 'claude' ? 'Claude' : 'rules engine (paid APIs disabled until approved)'} · status: {cycle.status.replace('_', ' ')}
       {cycle.note && <> · {cycle.note}</>}
       {s.paused && <> · <b>Automation paused</b>: scheduled cycles skip until resumed.</>}
     </div>
@@ -64,6 +66,7 @@ export function EngineSection({ id }: { id: string }) {
       <CycleBanner />
       {id === 'eng-activity' && <Activity />}
       {id === 'eng-inbox' && <Inbox />}
+      {id === 'eng-import' && <ManualImport />}
       {id === 'eng-featured' && <Featured />}
       {id === 'eng-schedule' && <Schedule />}
       {id === 'eng-scoring' && <Scoring />}
@@ -129,7 +132,7 @@ function Inbox() {
   const [q, setQ] = useState('');
   const decisionFor = (id: string) => c.rec.decisions.filter((d) => d.candidateId === id && d.slot !== 'newsletter');
   const placed = (id: string) => c.rec.placements.find((p) => p.candidateId === id && p.slot !== 'regular')?.slot;
-  const rows = cycle.candidates.filter((x) => (!band || c.scores.get(x.id)?.band === band) && (!q || `${x.originalHeadline} ${x.id}`.toLowerCase().includes(q.toLowerCase())))
+  const rows = allCandidates().filter((x) => (!band || c.scores.get(x.id)?.band === band) && (!q || `${x.originalHeadline} ${x.id}`.toLowerCase().includes(q.toLowerCase())))
     .sort((a, b) => (c.scores.get(b.id)?.total ?? 0) - (c.scores.get(a.id)?.total ?? 0));
   const bundle = open ? s.bundles.find((b) => b.candidateId === open) : undefined;
   return (
@@ -286,6 +289,44 @@ function BundleItem({ b, it, locked }: { b: EngineBundle; it: EngineItem; locked
   );
 }
 
+// ---------- Manual research import ----------
+const SAMPLE = `url,title,snippet,publishedAt,publisher
+https://example.org/news/acme-schools-riyadh,"Acme Schools plans 1,500-seat campus in Riyadh","Acme Schools plans to open a 1,500-seat British-curriculum school in Riyadh in 2028.",2026-12-02,Example News`;
+
+function ManualImport() {
+  const { s, c } = useDesk();
+  const [text, setText] = useState('');
+  const [msg, setMsg] = useState<string | undefined>();
+  const run = (t: string) => {
+    const { rows, errors } = parseManual(t);
+    if (errors.length) { setMsg(errors.join('; ')); return; }
+    const r = desk.importRows(rows);
+    setMsg(`${r.candidates.length} item(s) added to the candidate inbox${r.skipped.length ? `; skipped ${r.skipped.map((x) => `row ${x.row} (${x.reason})`).join(', ')}` : ''}.`);
+    if (r.candidates.length) setText('');
+  };
+  const onFile = async (f?: File) => { if (f) run(await f.text()); };
+  return (
+    <>
+      <div className="notice small"><b>Fully working, also on the static test site.</b> Add items you found yourself: news, interviews, reports or announcements. Each one goes through the same validation, classification, entity matching, scoring and editor-in-chief rules as discovered items, then the same review and approval. No paid API is called. On the static site, imports stay in this browser tab; in the local app they are saved to the database.</div>
+      <Panel title="Paste or upload" note="Accepted formats: CSV with a header row (url, title, snippet, publishedAt, publisher), a JSON array of the same fields, or one item per line as URL | headline | date | notes. Write notes in your own words: they are used for the summary and are never published as a quotation.">
+        <textarea className="mini-input" style={{ width: '100%', minHeight: 160, fontFamily: 'var(--mono, monospace)' }} aria-label="Research items to import" value={text} onChange={(e) => setText(e.target.value)} placeholder={SAMPLE} />
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8, alignItems: 'center' }}>
+          <button className="btn btn-accent btn-sm" disabled={!text.trim()} onClick={() => run(text)}>Import</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => setText(SAMPLE)}>Insert an example</button>
+          <label className="btn btn-ghost btn-sm" style={{ cursor: 'pointer' }}>Upload a CSV or JSON file<input type="file" accept=".csv,.json,.txt" style={{ display: 'none' }} onChange={(e) => onFile(e.target.files?.[0])} /></label>
+          {msg && <span className="small" role="status">{msg}</span>}
+        </div>
+      </Panel>
+      <Panel title={`Imported in this session (${s.imported.candidates.length})`}>
+        {s.imported.candidates.length === 0 ? <p className="small muted" style={{ margin: 0 }}>Nothing imported yet.</p> : (
+          <table className="data"><thead><tr><th>Item</th><th>Class</th><th className="num">Score</th><th /></tr></thead>
+            <tbody>{s.imported.candidates.map((x) => <tr key={x.id}><td className="small"><b>{x.originalHeadline}</b><div className="muted">{x.id} · {c.publishers.get(x.publisherId)?.name}</div></td><td className="small">{CLASS(x.primaryClass)}</td><td className="num">{c.scores.get(x.id)?.total} <BandTag b={c.scores.get(x.id)?.band} /></td><td><Link to="/admin/eng-inbox" className="btn btn-ghost btn-sm">Review in inbox →</Link></td></tr>)}</tbody></table>
+        )}
+      </Panel>
+    </>
+  );
+}
+
 // ---------- 3. Featured recommendations ----------
 function Featured() {
   const { s, c } = useDesk();
@@ -371,7 +412,7 @@ function Scoring() {
       </div>
       <Panel title="Component scores for every candidate">
         <div className="table-wrap">
-          <DataTable rowKey={(r) => r.id} rows={cycle.candidates} initialSort={{ key: 'total', dir: -1 }} columns={[
+          <DataTable rowKey={(r) => r.id} rows={allCandidates()} initialSort={{ key: 'total', dir: -1 }} columns={[
             { key: 'h', label: 'Candidate', render: (r) => <span className="small">{r.originalHeadline.slice(0, 70)}</span> },
             ...(Object.keys(COMPONENT_LABELS) as (keyof Weights)[]).map((k) => ({ key: k, label: COMPONENT_LABELS[k].split(' ')[0], num: true, sort: (r: Candidate) => c.scores.get(r.id)?.components.find((x) => x.component === k)?.score ?? 0, render: (r: Candidate) => { const x = c.scores.get(r.id)?.components.find((y) => y.component === k); return <span title={x?.explanation}>{x?.score}</span>; } })),
             { key: 'total', label: 'Total', num: true, sort: (r) => c.scores.get(r.id)?.total ?? 0, render: (r) => <><b>{c.scores.get(r.id)?.total}</b> <BandTag b={c.scores.get(r.id)?.band} /></> },
@@ -401,7 +442,7 @@ function Clusters() {
 // ---------- 7. Entities, relationships and hypotheses ----------
 function Entities() {
   const { s } = useDesk();
-  const rows = cycle.candidates.flatMap((x) => x.entities.filter((e) => e.mention.kind !== 'person').map((e, i) => ({ key: `${x.id}-${i}`, x, e })));
+  const rows = allCandidates().flatMap((x) => x.entities.filter((e) => e.mention.kind !== 'person').map((e, i) => ({ key: `${x.id}-${i}`, x, e })));
   return (
     <>
       <Panel title="Entity matching suggestions" note="Names found in discovered items, matched to permanent IDs where possible. Nothing is linked until an editor approves the item’s bundle; unmatched names become proposed new records in the live pilot layer.">
@@ -447,7 +488,7 @@ function Watchlists() {
 
 // ---------- 9. Emerging trends ----------
 function Trends() {
-  const live = cycle.candidates.filter((x) => !x.excluded);
+  const live = allCandidates().filter((x) => !x.excluded);
   const tally = (f: (x: Candidate) => string[]) => Object.entries(live.flatMap(f).reduce<Record<string, number>>((a, k) => ({ ...a, [k]: (a[k] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
   const ents = tally((x) => x.entities.filter((e) => e.mention.kind !== 'person').map((e) => e.matchedLabel ?? e.mention.name)).filter(([, n]) => n > 1);
   return (
@@ -504,7 +545,7 @@ function Providers() {
   const { s } = useDesk();
   return (
     <>
-      <Panel title="Search providers" note="Every provider implements one interface, so they can be swapped or combined. The router tries enabled providers in priority order and falls back on errors or rate limits. Keys live in server environment variables and never reach the browser.">
+      <Panel title="Search providers" note="Every provider implements one interface, so they can be swapped or combined. The router tries enabled providers in priority order and falls back on errors or rate limits. Keys live in server environment variables and never reach the browser. All paid providers are switched off until the owner approves them; until then cycles run in simulation mode on recorded real results, plus manual research import.">
         <table className="data"><thead><tr><th>Priority</th><th>Provider</th><th>Status</th><th>Enabled</th><th /></tr></thead>
           <tbody>{[...s.providers].sort((a, b) => a.priority - b.priority).map((p) => (
             <tr key={p.code}><td className="num">{p.priority}</td><td className="small"><b>{p.label}</b><div className="muted">{p.note}</div></td><td className="small">{p.status}</td>
@@ -519,7 +560,7 @@ function Providers() {
             <tr><td className="small">Date filtering</td><td className="small">Via prompt; page age returned</td><td className="small">Freshness parameter</td><td className="small">News topic with days</td></tr>
             <tr><td className="small">Snippets</td><td className="small">Cited text from pages</td><td className="small">Description and extra snippets</td><td className="small">Extracted content</td></tr>
             <tr><td className="small">Best use</td><td className="small">Research questions, follow-ups, Arabic</td><td className="small">High-volume news discovery</td><td className="small">Deep extraction of allowed pages</td></tr>
-            <tr><td className="small">In this workspace</td><td className="small">Reachable, needs a key</td><td className="small">Blocked by network policy</td><td className="small">Blocked by network policy</td></tr>
+            <tr><td className="small">Status</td><td className="small">Disabled until approved</td><td className="small">Disabled until approved</td><td className="small">Disabled until approved</td></tr>
           </tbody></table>
       </Panel>
     </>
@@ -529,8 +570,8 @@ function Providers() {
 // ---------- 12 and 13. Publishers ----------
 function Publishers({ onlyNew }: { onlyNew?: boolean }) {
   const { c } = useDesk();
-  const pubs = [...c.publishers.values()].filter((p) => !onlyNew || cycle.publishers.find((x) => x.id === p.id)?.status === 'new');
-  const items = (p: Publisher) => cycle.candidates.filter((x) => x.publisherId === p.id).length;
+  const pubs = [...c.publishers.values()].filter((p) => !onlyNew || allPublishers().find((x) => x.id === p.id)?.status === 'new');
+  const items = (p: Publisher) => allCandidates().filter((x) => x.publisherId === p.id).length;
   return (
     <>
       <div className="notice small">{onlyNew

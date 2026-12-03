@@ -48,6 +48,9 @@ export const SECTOR_SEGMENT: Record<string, Segment> = {
 };
 const CC: CountryCode[] = ['AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'EG', 'MA', 'NG', 'KE', 'ZA'];
 const asCountry = (c?: string): CountryCode | undefined => (CC.includes(c as CountryCode) ? (c as CountryCode) : undefined);
+const CITIES = ['Riyadh', 'Jeddah', 'Dammam', 'Khobar', 'Makkah', 'Madinah', 'NEOM', 'Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Ras Al Khaimah', 'Al Ain', 'Doha', 'Kuwait City', 'Manama', 'Muscat', 'Cairo', 'Lagos', 'Nairobi', 'Johannesburg', 'Cape Town', 'Casablanca', 'Accra'];
+const cityIn = (t: string) => CITIES.find((x) => new RegExp(`\\b${x}\\b`, 'i').test(t));
+const COUNTRY_NAME: Record<string, string> = { AE: 'UAE', SA: 'Saudi Arabia', QA: 'Qatar', KW: 'Kuwait', BH: 'Bahrain', OM: 'Oman', EG: 'Egypt', MA: 'Morocco', NG: 'Nigeria', KE: 'Kenya', ZA: 'South Africa' };
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70);
 
 /** Build the review bundle for one candidate. */
@@ -100,7 +103,8 @@ export function proposeBundle(c: Candidate, cycle: Pick<CycleResult, 'id' | 'pub
     recordItem = add({ kind: 'project', title: 'New project record', confidence: 0.6, dependsOn: lead ? [lead.itemId] : [],
       why: 'The item describes new capacity. Fields come from the headline and snippet; blanks need checking at the source.',
       fields: [
-        { key: 'name', label: 'Project name', value: `${lead?.name ?? 'Unnamed operator'} ${segment === 'Higher education' ? 'campus' : 'school'}, ${c.extracted.locations[0] ?? country}`, editable: true },
+        { key: 'name', label: 'Project name', value: `${lead?.name ?? 'Unnamed operator'} ${segment === 'Higher education' ? 'campus' : 'school'}, ${cityIn(`${c.originalHeadline} ${c.snippet}`) ?? COUNTRY_NAME[country] ?? country}`, editable: true },
+        { key: 'city', label: 'City', value: cityIn(`${c.originalHeadline} ${c.snippet}`) ?? '', editable: true },
         { key: 'country', label: 'Country', value: country },
         { key: 'capacity', label: 'Capacity (seats)', value: c.extracted.capacity ? String(c.extracted.capacity) : '', editable: true },
         { key: 'openingYear', label: 'Opening year', value: c.extracted.years.find((y) => y >= Number(c.discoveredAt.slice(0, 4))) ? String(c.extracted.years.find((y) => y >= Number(c.discoveredAt.slice(0, 4)))) : '', editable: true },
@@ -210,7 +214,7 @@ export function applyEngineBundle(b: EngineBundle, c: Candidate, hyps: Hypothesi
         const op = [...orgFor.values()][0];
         project = {
           id: newId('PRJ'), slug: uniqueSlug(slugify(v(it, 'name')), d.projects.map((x) => x.slug)), name: v(it, 'name'), type: SECTOR_SEGMENT[c.sectors[0]] === 'Higher education' ? 'Branch campus' : 'New school',
-          operator: op?.slug, country: asCountry(v(it, 'country')) ?? 'AE', city: '—', segment: v(it, 'segment') as Segment, curricula: [],
+          operator: op?.slug, country: asCountry(v(it, 'country')) ?? 'AE', city: v(it, 'city') || '—', segment: v(it, 'segment') as Segment, curricula: [],
           capacity: Number(v(it, 'capacity')) || 0, openingYear: Number(v(it, 'openingYear')) || 0, status: 'Announced',
           history: [{ status: 'Announced', date: c.publishedAt ?? today, sourceId }], confidence: 'C',
           description: `Reported by ${b.source.publisher}${c.publishedAt ? ` on ${c.publishedAt}` : ''}. ${c.summary} Unverified live pilot record.`, layer: 'live_pilot',

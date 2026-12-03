@@ -34,8 +34,18 @@ async function main() {
     console.log('Automation is paused in the admin; scheduled cycle skipped.');
     return;
   }
+  // Paid APIs stay off until the owner approves them (set EDUBI_PAID_APIS=approved in .env.local).
+  const paidOk = process.env.EDUBI_PAID_APIS === 'approved';
+  const requested = (args.provider ?? 'simulation').split(',');
+  const paid = requested.filter((p) => ['claude', 'brave', 'tavily'].includes(p));
+  if (paid.length && !paidOk) {
+    console.error(`Paid providers (${paid.join(', ')}) are disabled until approved. Use --provider simulation, or set EDUBI_PAID_APIS=approved after approval.`);
+    process.exit(3);
+  }
+  if ((args.classifier ?? '') === 'claude' && !paidOk) { console.error('Claude classification is a paid API and is disabled until approved.'); process.exit(3); }
   const providers: SearchProvider[] = [];
-  for (const p of (args.provider ?? 'claude,brave,tavily').split(',')) {
+  for (const p0 of requested) {
+    const p = p0 === 'simulation' ? `fixture:${args.recording ?? 'src/data/live/recordings/2026-12-03.json'}` : p0;
     if (p === 'claude') providers.push(new ClaudeWebSearchProvider());
     else if (p === 'brave') providers.push(new BraveProvider());
     else if (p === 'tavily') providers.push(new TavilyProvider());
@@ -45,7 +55,7 @@ async function main() {
     console.error('No search provider has credentials. Set ANTHROPIC_API_KEY (Claude web search), BRAVE_API_KEY or TAVILY_API_KEY, or pass --provider fixture:<file>.');
     process.exit(2);
   }
-  const classifier = args.classifier ?? (process.env.ANTHROPIC_API_KEY ? 'claude' : 'rules');
+  const classifier = args.classifier ?? (paidOk && process.env.ANTHROPIC_API_KEY ? 'claude' : 'rules');
   const enricher = classifier === 'claude' ? new ClaudeEnricher(undefined, 8, (m) => console.warn(m)) : rulesEnricher;
 
   const targets: MatchTarget[] = [

@@ -8,8 +8,9 @@ import { applyEngineBundle, proposeBundle, type EngineBundle, type ItemDecision 
 import { DEFAULT_THRESHOLDS, DEFAULT_WEIGHTS, type Thresholds, type Weights } from './engine/config';
 import { recommend, type EditorOverrides } from './engine/editor';
 import { QUERY_LIBRARY } from './engine/queries';
+import { importManual, type ManualRow } from './engine/manual';
 import { scoreCandidate } from './engine/score';
-import type { CycleResult, EditorialScore, Hypothesis, Permission, Publisher, SearchQuery, SlotName, WatchlistDef } from './engine/types';
+import type { Candidate, CycleResult, EditorialScore, Hypothesis, Permission, Publisher, SearchQuery, SlotName, WatchlistDef } from './engine/types';
 import { TODAY } from './format';
 import { commit, db, nextId } from './repo';
 
@@ -32,6 +33,7 @@ interface DeskState {
   bundles: EngineBundle[];
   hypotheses: Hypothesis[];
   publications: Publication[];
+  imported: { candidates: Candidate[]; publishers: Publisher[] };
   audit: AuditEntry[];
 }
 
@@ -44,15 +46,16 @@ const initial = (): DeskState => ({
   autoPublish: false,
   queries: QUERY_LIBRARY.map((q) => ({ ...q })),
   providers: [
-    { code: 'claude_web_search', label: 'Claude web search', enabled: true, priority: 1, status: 'Waiting for API key', note: 'Reachable from this workspace. English and Arabic. Results come with Claude citations.' },
-    { code: 'brave', label: 'Brave Search API', enabled: true, priority: 2, status: 'Blocked by network policy here', note: 'Implemented and tested with recorded responses. Needs BRAVE_API_KEY and network access.' },
-    { code: 'tavily', label: 'Tavily', enabled: false, priority: 3, status: 'Blocked by network policy here', note: 'Implemented and tested with recorded responses. Needs TAVILY_API_KEY and network access.' },
-    { code: 'fixture', label: 'Recorded results (replay)', enabled: true, priority: 9, status: 'Active for this cycle', note: 'Real search results captured on 3 Dec 2026, replayed through the same pipeline.' },
+    { code: 'claude_web_search', label: 'Claude web search', enabled: false, priority: 1, status: 'Disabled: paid API, awaiting owner approval', note: 'Built and tested. English and Arabic, with citations. Switched on only in the local app, after approval.' },
+    { code: 'brave', label: 'Brave Search API', enabled: false, priority: 2, status: 'Disabled: paid API, awaiting owner approval', note: 'Implemented and tested with recorded responses. Needs BRAVE_API_KEY and network access.' },
+    { code: 'tavily', label: 'Tavily', enabled: false, priority: 3, status: 'Disabled: paid API, awaiting owner approval', note: 'Implemented and tested with recorded responses. Needs TAVILY_API_KEY and network access.' },
+    { code: 'fixture', label: 'Simulation: recorded results (replay)', enabled: true, priority: 9, status: 'Active, no cost', note: 'Real search results captured on 3 Dec 2026, replayed through the same pipeline.' },
   ],
   watchlists: cycle.watchlists.map((w) => ({ ...w })),
   bundles: [],
   hypotheses: [],
   publications: [],
+  imported: { candidates: [], publishers: [] },
   audit: [{ at: `${cycle.asOf} ${cycle.finishedAt.slice(11, 16)}`, who: 'Research cycle', action: `Cycle ${cycle.id} completed`, detail: `${cycle.candidates.length} candidates, ${cycle.placements.filter((p) => p.slot !== 'regular').length} featured recommendations` }],
 });
 
@@ -70,15 +73,19 @@ function change(action: string, detail: string | undefined, f: (s: DeskState) =>
   listeners.forEach((l) => l());
 }
 
+/** Candidates from the latest cycle plus anything imported manually by an editor. */
+export const allCandidates = (): Candidate[] => [...cycle.candidates, ...state.imported.candidates];
+export const allPublishers = (): Publisher[] => [...cycle.publishers, ...state.imported.publishers];
+
 export function publishersNow(): Map<string, Publisher> {
-  return new Map(cycle.publishers.map((p) => [p.id, { ...p, ...state.publishers[p.id] }]));
+  return new Map(allPublishers().map((p) => [p.id, { ...p, ...state.publishers[p.id] }]));
 }
 
 /** Scores and recommendations under the current weights, thresholds, publisher reviews and overrides. */
 export function computed() {
   if (cache?.v === version) return cache;
   const publishers = publishersNow();
-  const cands = cycle.candidates.map((c) => {
+  const cands = allCandidates().map((c) => {
     const p = publishers.get(c.publisherId)!;
     return { ...c, permission: (p.permission ?? c.permission) as Permission };
   });
@@ -112,7 +119,7 @@ export const desk = {
   },
 
   reviewPublisher(id: string, patch: Partial<Pick<Publisher, 'status' | 'permission' | 'credibility'>>) {
-    const p = cycle.publishers.find((x) => x.id === id);
+    const p = allPublishers().find((x) => x.id === id);
     change('Updated publisher', `${p?.name ?? id}: ${Object.entries(patch).map(([k, v]) => `${k} = ${v}`).join(', ')}`, (s) => { s.publishers = { ...s.publishers, [id]: { ...s.publishers[id], ...patch } }; });
   },
   setPaused(paused: boolean) { change(paused ? 'Paused automation' : 'Resumed automation', paused ? 'Scheduled cycles will skip until resumed' : undefined, (s) => { s.paused = paused; }); },
@@ -134,11 +141,29 @@ export const desk = {
   },
   setWatchlist(id: string, status: WatchlistDef['status']) { const w = state.watchlists.find((x) => x.id === id); change(status === 'active' ? 'Activated watchlist' : 'Paused watchlist', w?.name, (s) => { s.watchlists = s.watchlists.map((x) => (x.id === id ? { ...x, status } : x)); }); },
 
+  /** Manual research import: same validation, classification, matching and scoring as discovered items. */
+  importRows(rows: ManualRow[]) {
+    const r = importManual(rows, {
+      existing: allCandidates(), publishers: allPublishers(), asOf: TODAY, now: new Date().toISOString(), seqStart: state.imported.candidates.length,
+      targets: db.organisations.map((o) => ({ id: o.id, label: o.name, kind: 'org' as const, aliases: [o.slug.replace(/-/g, ' ')] })),
+      existingHeadlines: db.articles.map((a) => a.headline),
+    });
+    // Publisher IDs from the import continue the cycle's numbering.
+    let n = allPublishers().length;
+    const remap = new Map(r.publishers.map((p) => [p.id, `PUB-${String(++n).padStart(6, '0')}`]));
+    r.publishers.forEach((p) => { p.id = remap.get(p.id)!; });
+    r.candidates.forEach((c) => { c.publisherId = remap.get(c.publisherId) ?? c.publisherId; });
+    change('Imported research manually', `${r.candidates.length} item(s) added, ${r.skipped.length} skipped`, (s) => {
+      s.imported = { candidates: [...s.imported.candidates, ...r.candidates], publishers: [...s.imported.publishers, ...r.publishers] };
+    });
+    return r;
+  },
+
   /** Step 11: prepare the review bundle for a candidate (idempotent). */
   propose(candidateId: string): EngineBundle {
     const existing = state.bundles.find((b) => b.candidateId === candidateId);
     if (existing) return existing;
-    const c = cycle.candidates.find((x) => x.id === candidateId)!;
+    const c = allCandidates().find((x) => x.id === candidateId)!;
     const b = proposeBundle(c, { ...cycle, publishers: [...publishersNow().values()] }, computed().scores.get(candidateId), { orgName: (id) => db.organisations.find((o) => o.id === id) }, state.bundles.length + 1);
     change('Prepared review bundle', `${b.id}: ${b.items.length} proposed changes from “${c.originalHeadline.slice(0, 70)}”`, (s) => { s.bundles = [b, ...s.bundles]; });
     return b;
@@ -160,7 +185,7 @@ export const desk = {
   /** Step 12: publish only what the editor approved. */
   apply(bundleId: string) {
     const b = state.bundles.find((x) => x.id === bundleId)!;
-    const c = cycle.candidates.find((x) => x.id === b.candidateId)!;
+    const c = allCandidates().find((x) => x.id === b.candidateId)!;
     const copy: EngineBundle = { ...b };
     const hyps: Hypothesis[] = [];
     commit((d) => {

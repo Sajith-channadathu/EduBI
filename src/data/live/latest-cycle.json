@@ -1,0 +1,4673 @@
+{
+ "id": "CYC-20261203-morning",
+ "slot": "morning",
+ "startedAt": "2026-12-03T08:38:22.276Z",
+ "finishedAt": "2026-12-03T08:38:22.321Z",
+ "asOf": "2026-12-03",
+ "provider": "fixture",
+ "classifier": "rules",
+ "status": "completed",
+ "limits": {
+  "maxDepth": 2,
+  "maxRequests": 60,
+  "maxSeconds": 900,
+  "maxUsd": 3,
+  "perQueryResults": 8
+ },
+ "usage": {
+  "requests": 29,
+  "webSearches": 0,
+  "inputTokens": 0,
+  "outputTokens": 0,
+  "estUsd": 0,
+  "seconds": 0
+ },
+ "steps": [
+  {
+   "step": 1,
+   "name": "Generate queries",
+   "count": 23,
+   "note": "0 skipped (history, duplicates or limit)"
+  },
+  {
+   "step": 2,
+   "name": "Discover",
+   "count": 27,
+   "note": "23 queries, 0 failed or skipped calls"
+  },
+  {
+   "step": 3,
+   "name": "Validate sources and dates",
+   "count": 24,
+   "note": "10 outside date window, 2 not articles; 12 newly discovered publishers"
+  },
+  {
+   "step": 4,
+   "name": "De-duplicate and cluster",
+   "count": 3,
+   "note": "1 duplicate URLs merged; 6 reports in 3 event clusters"
+  },
+  {
+   "step": 5,
+   "name": "Classify",
+   "count": 24,
+   "note": "0 excluded (consumer content, off-topic or blocked)"
+  },
+  {
+   "step": 6,
+   "name": "Extract",
+   "count": 4,
+   "note": "values and capacities found"
+  },
+  {
+   "step": 7,
+   "name": "Identify relationships",
+   "count": 0,
+   "note": "2 hypotheses (0 supported by two or more sources); 22 new organisations proposed"
+  },
+  {
+   "step": 8,
+   "name": "Score",
+   "count": 24,
+   "note": "lead 0, featured 3, regular 16, database 3, reject 2"
+  },
+  {
+   "step": 9,
+   "name": "Compare and rank",
+   "count": 6,
+   "note": "6 eligible for featured slots; 0 incumbents compared"
+  },
+  {
+   "step": 10,
+   "name": "Recommend",
+   "count": 4,
+   "note": "35 decisions recorded with reasons"
+  },
+  {
+   "step": 11,
+   "name": "Prepare portal updates",
+   "count": 8,
+   "note": "proposed as review bundles"
+  },
+  {
+   "step": 12,
+   "name": "Publish",
+   "count": 0,
+   "note": "Human approval required: nothing is published until an editor approves it"
+  },
+  {
+   "step": 13,
+   "name": "Update watchlists and research questions",
+   "count": 8,
+   "note": "2 new watchlists suggested; 0 follow-ups queued for the next cycle"
+  },
+  {
+   "step": 14,
+   "name": "Record results",
+   "count": 29,
+   "note": "Completed within limits"
+  }
+ ],
+ "queries": [
+  {
+   "id": "QRY-000001",
+   "text": "UAE private school acquisition 2026",
+   "lang": "en",
+   "category": "transaction",
+   "country": "AE",
+   "sector": "k-12",
+   "topic": "M&A",
+   "windowDays": 7,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000002",
+   "text": "new private school Dubai Abu Dhabi opening 2027 2028 operator",
+   "lang": "en",
+   "category": "project",
+   "country": "AE",
+   "sector": "k-12",
+   "topic": "new capacity",
+   "windowDays": 7,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000003",
+   "text": "KHDA ADEK new school approvals",
+   "lang": "en",
+   "category": "regulation",
+   "country": "AE",
+   "sector": "k-12",
+   "topic": "regulation",
+   "windowDays": 14,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000004",
+   "text": "international university branch campus UAE announced",
+   "lang": "en",
+   "category": "branch_campus",
+   "country": "AE",
+   "sector": "higher-education",
+   "topic": "branch campuses",
+   "windowDays": 14,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000005",
+   "text": "استحواذ مدارس خاصة الإمارات",
+   "lang": "ar",
+   "category": "transaction",
+   "country": "AE",
+   "sector": "k-12",
+   "topic": "M&A",
+   "windowDays": 7,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000006",
+   "text": "UAE nursery group investment",
+   "lang": "en",
+   "category": "transaction",
+   "country": "AE",
+   "sector": "early-years",
+   "topic": "investment",
+   "windowDays": 7,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000007",
+   "text": "UAE education investment fund schools",
+   "lang": "en",
+   "category": "transaction",
+   "country": "AE",
+   "sector": "k-12",
+   "topic": "investment",
+   "windowDays": 7,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000008",
+   "text": "Saudi Arabia private school investment 2026",
+   "lang": "en",
+   "category": "transaction",
+   "country": "SA",
+   "sector": "k-12",
+   "topic": "investment",
+   "windowDays": 7,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000009",
+   "text": "Saudi education PPP schools tender",
+   "lang": "en",
+   "category": "tender",
+   "country": "SA",
+   "sector": "k-12",
+   "topic": "PPP",
+   "windowDays": 14,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000010",
+   "text": "Saudi international school license new campus Riyadh",
+   "lang": "en",
+   "category": "project",
+   "country": "SA",
+   "sector": "k-12",
+   "topic": "market entry",
+   "windowDays": 7,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000011",
+   "text": "استثمار في التعليم الخاص السعودية مدارس",
+   "lang": "ar",
+   "category": "transaction",
+   "country": "SA",
+   "sector": "k-12",
+   "topic": "investment",
+   "windowDays": 7,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000012",
+   "text": "جامعة فرع دولي السعودية ترخيص",
+   "lang": "ar",
+   "category": "branch_campus",
+   "country": "SA",
+   "sector": "higher-education",
+   "topic": "branch campuses",
+   "windowDays": 14,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000013",
+   "text": "Saudi education company IPO Tadawul",
+   "lang": "en",
+   "category": "transaction",
+   "country": "SA",
+   "sector": "k-12",
+   "topic": "capital markets",
+   "windowDays": 14,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000014",
+   "text": "Qatar Kuwait Bahrain Oman private school expansion",
+   "lang": "en",
+   "category": "project",
+   "sector": "k-12",
+   "topic": "expansion",
+   "windowDays": 14,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000015",
+   "text": "Africa private school group investment",
+   "lang": "en",
+   "category": "transaction",
+   "sector": "k-12",
+   "topic": "investment",
+   "windowDays": 14,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000016",
+   "text": "Egypt private university investment new campus",
+   "lang": "en",
+   "category": "project",
+   "country": "EG",
+   "sector": "higher-education",
+   "topic": "new capacity",
+   "windowDays": 14,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000017",
+   "text": "African edtech funding round",
+   "lang": "en",
+   "category": "edtech_investment",
+   "sector": "edtech",
+   "topic": "funding",
+   "windowDays": 14,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000018",
+   "text": "education group CEO interview GCC expansion",
+   "lang": "en",
+   "category": "interview",
+   "topic": "strategy",
+   "windowDays": 30,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000019",
+   "text": "GCC K-12 education market report",
+   "lang": "en",
+   "category": "research",
+   "sector": "k-12",
+   "topic": "market data",
+   "windowDays": 60,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000020",
+   "text": "school operator appoints chief executive GCC",
+   "lang": "en",
+   "category": "appointment",
+   "topic": "leadership",
+   "windowDays": 14,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000021",
+   "text": "education real estate school land developer GCC",
+   "lang": "en",
+   "category": "property",
+   "sector": "education-real-estate",
+   "topic": "property",
+   "windowDays": 7,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000022",
+   "text": "special educational needs school investment UAE Saudi",
+   "lang": "en",
+   "category": "transaction",
+   "sector": "sen-specialist",
+   "topic": "SEN",
+   "windowDays": 7,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-000023",
+   "text": "education conference panel GCC investors podcast",
+   "lang": "en",
+   "category": "media",
+   "topic": "events",
+   "windowDays": 30,
+   "origin": "library",
+   "depth": 0,
+   "active": true
+  },
+  {
+   "id": "QRY-F20261203-morning-1",
+   "text": "Ashmore Investment education company owner investors",
+   "lang": "en",
+   "country": "SA",
+   "sector": "k-12",
+   "category": "news",
+   "topic": "follow-up",
+   "windowDays": 365,
+   "origin": "follow_up",
+   "parentId": "QRY-000008",
+   "depth": 1,
+   "active": true
+  },
+  {
+   "id": "QRY-F20261203-morning-2",
+   "text": "Ashmore Investment تعليم السعودية",
+   "lang": "ar",
+   "country": "SA",
+   "sector": "k-12",
+   "category": "news",
+   "topic": "follow-up",
+   "windowDays": 365,
+   "origin": "follow_up",
+   "parentId": "QRY-000008",
+   "depth": 1,
+   "active": true
+  },
+  {
+   "id": "QRY-F20261203-morning-3",
+   "text": "OFG Education acquisition value stake",
+   "lang": "en",
+   "country": "AE",
+   "sector": "k-12",
+   "category": "news",
+   "topic": "follow-up",
+   "windowDays": 365,
+   "origin": "follow_up",
+   "parentId": "QRY-000001",
+   "depth": 1,
+   "active": true
+  },
+  {
+   "id": "QRY-F20261203-morning-4",
+   "text": "OFG Education education company owner investors",
+   "lang": "en",
+   "country": "AE",
+   "sector": "k-12",
+   "category": "news",
+   "topic": "follow-up",
+   "windowDays": 365,
+   "origin": "follow_up",
+   "parentId": "QRY-000001",
+   "depth": 1,
+   "active": true
+  },
+  {
+   "id": "QRY-F20261203-morning-5",
+   "text": "Object 1 education company owner investors",
+   "lang": "en",
+   "country": "AE",
+   "sector": "education-real-estate",
+   "category": "news",
+   "topic": "follow-up",
+   "windowDays": 365,
+   "origin": "follow_up",
+   "parentId": "QRY-000001",
+   "depth": 1,
+   "active": true
+  },
+  {
+   "id": "QRY-F20261203-morning-6",
+   "text": "Ashmore Investment acquisition value stake",
+   "lang": "en",
+   "country": "SA",
+   "sector": "k-12",
+   "category": "news",
+   "topic": "follow-up",
+   "windowDays": 365,
+   "origin": "follow_up",
+   "parentId": "QRY-000008",
+   "depth": 1,
+   "active": true
+  }
+ ],
+ "executions": [
+  {
+   "id": "EXE-20261203-morning-1",
+   "queryId": "QRY-000001",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.277Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 6,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-2",
+   "queryId": "QRY-000002",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.278Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-3",
+   "queryId": "QRY-000003",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.278Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 1,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-4",
+   "queryId": "QRY-000004",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.278Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 2,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-5",
+   "queryId": "QRY-000005",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.278Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 2,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-6",
+   "queryId": "QRY-000006",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.278Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-7",
+   "queryId": "QRY-000007",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.278Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 1,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-8",
+   "queryId": "QRY-000008",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 6,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-9",
+   "queryId": "QRY-000009",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 3,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-10",
+   "queryId": "QRY-000010",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-11",
+   "queryId": "QRY-000011",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-12",
+   "queryId": "QRY-000012",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-13",
+   "queryId": "QRY-000013",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 2,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-14",
+   "queryId": "QRY-000014",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-15",
+   "queryId": "QRY-000015",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-16",
+   "queryId": "QRY-000016",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-17",
+   "queryId": "QRY-000017",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 2,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-18",
+   "queryId": "QRY-000018",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-19",
+   "queryId": "QRY-000019",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 2,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-20",
+   "queryId": "QRY-000020",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-21",
+   "queryId": "QRY-000021",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-22",
+   "queryId": "QRY-000022",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-23",
+   "queryId": "QRY-000023",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.279Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-24",
+   "queryId": "QRY-F20261203-morning-1",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.313Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-25",
+   "queryId": "QRY-F20261203-morning-2",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.313Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 4,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-26",
+   "queryId": "QRY-F20261203-morning-3",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.314Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 2,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-27",
+   "queryId": "QRY-F20261203-morning-4",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.314Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 0,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-28",
+   "queryId": "QRY-F20261203-morning-5",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.314Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 2,
+   "usage": {
+    "requests": 1
+   }
+  },
+  {
+   "id": "EXE-20261203-morning-29",
+   "queryId": "QRY-F20261203-morning-6",
+   "provider": "fixture",
+   "at": "2026-12-03T08:38:22.314Z",
+   "durationMs": 0,
+   "status": "ok",
+   "resultCount": 2,
+   "usage": {
+    "requests": 1
+   }
+  }
+ ],
+ "publishers": [
+  {
+   "id": "PUB-000001",
+   "name": "MENAFN (syndicated)",
+   "domain": "menafn.com",
+   "type": "media",
+   "credibility": 60,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000002",
+   "name": "Gulf News",
+   "domain": "gulfnews.com",
+   "type": "media",
+   "credibility": 75,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000003",
+   "name": "Khaleej Times",
+   "domain": "khaleejtimes.com",
+   "type": "media",
+   "credibility": 75,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000004",
+   "name": "The National",
+   "domain": "thenationalnews.com",
+   "type": "media",
+   "credibility": 80,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000005",
+   "name": "Gulf Business",
+   "domain": "gulfbusiness.com",
+   "type": "media",
+   "credibility": 72,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000006",
+   "name": "The PIE News",
+   "domain": "thepienews.com",
+   "type": "media",
+   "credibility": 78,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000007",
+   "name": "Al Eqtisadiah",
+   "domain": "aleqt.com",
+   "type": "media",
+   "credibility": 80,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000008",
+   "name": "Semafor",
+   "domain": "semafor.com",
+   "type": "media",
+   "credibility": 80,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000009",
+   "name": "Dubaistandard",
+   "domain": "dubaistandard.com",
+   "type": "unknown",
+   "credibility": 50,
+   "credibilityBasis": "Provisional: newly discovered unknown site, default for its type",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "new",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000010",
+   "name": "Dealroom",
+   "domain": "dealroom.co",
+   "type": "research",
+   "credibility": 75,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000011",
+   "name": "Zawya",
+   "domain": "zawya.com",
+   "type": "media",
+   "credibility": 80,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000012",
+   "name": "AGBI",
+   "domain": "agbi.com",
+   "type": "media",
+   "credibility": 80,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000013",
+   "name": "Al Tamimi & Company",
+   "domain": "tamimi.com",
+   "type": "research",
+   "credibility": 80,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000014",
+   "name": "Education Saudi",
+   "domain": "education-saudi.com",
+   "type": "unknown",
+   "credibility": 50,
+   "credibilityBasis": "Provisional: newly discovered unknown site, default for its type",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "new",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000015",
+   "name": "Pinsent Masons Out-Law",
+   "domain": "pinsentmasons.com",
+   "type": "research",
+   "credibility": 80,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000016",
+   "name": "MEED",
+   "domain": "meed.com",
+   "type": "media",
+   "credibility": 85,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_only",
+   "imageRights": "none",
+   "paywalled": true,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000017",
+   "name": "Thisdaylive",
+   "domain": "thisdaylive.com",
+   "type": "unknown",
+   "credibility": 50,
+   "credibilityBasis": "Provisional: newly discovered unknown site, default for its type",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "new",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000018",
+   "name": "TechCabal",
+   "domain": "techcabal.com",
+   "type": "media",
+   "credibility": 72,
+   "credibilityBasis": "Known publisher (editor-maintained list)",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "trusted",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000019",
+   "name": "Mid East",
+   "domain": "mid-east.info",
+   "type": "unknown",
+   "credibility": 50,
+   "credibilityBasis": "Provisional: newly discovered unknown site, default for its type",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "new",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000020",
+   "name": "Observerdubai",
+   "domain": "observerdubai.com",
+   "type": "unknown",
+   "credibility": 50,
+   "credibilityBasis": "Provisional: newly discovered unknown site, default for its type",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "new",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000021",
+   "name": "Enterpriseam",
+   "domain": "enterpriseam.com",
+   "type": "unknown",
+   "credibility": 50,
+   "credibilityBasis": "Provisional: newly discovered unknown site, default for its type",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "new",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000022",
+   "name": "Sharikatmubasher",
+   "domain": "sharikatmubasher.com",
+   "type": "unknown",
+   "credibility": 50,
+   "credibilityBasis": "Provisional: newly discovered unknown site, default for its type",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "new",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000023",
+   "name": "Hl",
+   "domain": "hl.com",
+   "type": "unknown",
+   "credibility": 50,
+   "credibilityBasis": "Provisional: newly discovered unknown site, default for its type",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "new",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000024",
+   "name": "Privsource",
+   "domain": "privsource.com",
+   "type": "unknown",
+   "credibility": 50,
+   "credibilityBasis": "Provisional: newly discovered unknown site, default for its type",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "new",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000025",
+   "name": "Pitchbook",
+   "domain": "pitchbook.com",
+   "type": "unknown",
+   "credibility": 50,
+   "credibilityBasis": "Provisional: newly discovered unknown site, default for its type",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "new",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000026",
+   "name": "Institutionalinvestor",
+   "domain": "institutionalinvestor.com",
+   "type": "unknown",
+   "credibility": 50,
+   "credibilityBasis": "Provisional: newly discovered unknown site, default for its type",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "new",
+   "firstSeen": "2026-12-03"
+  },
+  {
+   "id": "PUB-000027",
+   "name": "Funds Europe",
+   "domain": "funds-europe.com",
+   "type": "unknown",
+   "credibility": 50,
+   "credibilityBasis": "Provisional: newly discovered unknown site, default for its type",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "status": "new",
+   "firstSeen": "2026-12-03"
+  }
+ ],
+ "candidates": [
+  {
+   "id": "CND-20261203-M001",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000001",
+   "executionId": "EXE-20261203-morning-1",
+   "url": "https://menafn.com/1112046471/OFG-Education-enters-GCC-schools-market-with-two-UAE-acquisitions",
+   "originalHeadline": "OFG Education enters GCC schools market with two UAE acquisitions",
+   "snippet": "Press release dated Dubai, 26 November 2026. OFG Education, a group with schools in the UK and Spain, has acquired Crown American Private School in Ajman and Gulf International Private Academy in Al Ain, two American-curriculum schools with about 2,000 students. It plans five schools in the region within two years and about 15 within five years, with Dubai as its regional base.",
+   "publisherId": "PUB-000001",
+   "lang": "en",
+   "publishedAt": "2026-12-01",
+   "discoveredAt": "2026-12-03T08:38:22.277Z",
+   "dateConfidence": "stated",
+   "classes": [
+    "news",
+    "transaction",
+    "commercial_signal"
+   ],
+   "primaryClass": "transaction",
+   "countries": [
+    "AE"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "OFG Education",
+      "kind": "org"
+     },
+     "score": 0.5,
+     "method": "none"
+    },
+    {
+     "mention": {
+      "name": "Crown American Private School",
+      "kind": "org"
+     },
+     "score": 0.5,
+     "method": "none"
+    },
+    {
+     "mention": {
+      "name": "Gulf International Private Academy",
+      "kind": "org"
+     },
+     "score": 0.25,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [],
+    "capacity": 2000,
+    "years": [
+     2026
+    ],
+    "locations": [
+     "AE"
+    ]
+   },
+   "summary": "MENAFN (syndicated) reports a transaction involving OFG Education, Crown American Private School and Gulf International Private Academy in the UAE (K 12). Key facts: capacity about 2,000 seats.",
+   "whyItMatters": "Signals capital flows and valuations in the sector; check parties against the transactions database.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 77,
+    "impact": 43,
+    "watchlistHits": 1,
+    "newEntities": 3,
+    "similarityToExisting": 0.1
+   },
+   "followUps": [
+    "What was the value and stake in the OFG Education transaction?",
+    "Is OFG Education confirmed to be expanding, and where?",
+    "What was the value of the OFG Education deal?",
+    "Who is OFG Education and who owns it?"
+   ],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M002",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000001",
+   "executionId": "EXE-20261203-morning-1",
+   "url": "https://khaleejtimes.com/uae/education/dubai-26-new-private-institutions-2026-27-17000-seats",
+   "originalHeadline": "Dubai to open 26 new private education institutions in 2026-27, with nearly 17,000 seats",
+   "snippet": "",
+   "publisherId": "PUB-000003",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.278Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news",
+    "education_project"
+   ],
+   "primaryClass": "education_project",
+   "countries": [
+    "AE"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [],
+   "extracted": {
+    "amounts": [],
+    "capacity": 17000,
+    "years": [
+     2026
+    ],
+    "locations": [
+     "AE"
+    ]
+   },
+   "summary": "Khaleej Times reports a new education project in the UAE (K 12). Key facts: capacity about 17,000 seats.",
+   "whyItMatters": "Adds planned capacity to the pipeline; relevant to operators, developers and suppliers.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 57,
+    "impact": 50,
+    "watchlistHits": 0,
+    "newEntities": 0,
+    "similarityToExisting": 0.15
+   },
+   "followUps": [],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M003",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000001",
+   "executionId": "EXE-20261203-morning-1",
+   "url": "https://menafn.com/1112043912/Object-1-Marks-Entry-Into-UAE-Education-Sector-With-Baniyas-Investment-Development-Company",
+   "originalHeadline": "Object 1 Marks Entry Into UAE Education Sector With Baniyas Investment & Development Company",
+   "snippet": "Khaleej Times partner content. Object 1 has signed an agreement with Baniyas Investment & Development Company to open a school in Baniyas, Abu Dhabi, its first education project in the UAE. The developer has a 2,500-student campus in Warsan, Dubai and a 3,500-student campus in Baniyas in progress and plans at least four more schools in 2027.",
+   "publisherId": "PUB-000001",
+   "lang": "en",
+   "publishedAt": "2026-11-30",
+   "discoveredAt": "2026-12-03T08:38:22.278Z",
+   "dateConfidence": "stated",
+   "classes": [
+    "news",
+    "education_project",
+    "commercial_signal"
+   ],
+   "primaryClass": "education_project",
+   "countries": [
+    "AE"
+   ],
+   "sectors": [
+    "education-real-estate",
+    "k-12"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "Object 1",
+      "kind": "org"
+     },
+     "score": 0,
+     "method": "none"
+    },
+    {
+     "mention": {
+      "name": "Baniyas Investment & Development Company",
+      "kind": "investor"
+     },
+     "score": 0,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [],
+    "capacity": 2500,
+    "years": [
+     2027
+    ],
+    "locations": [
+     "AE"
+    ]
+   },
+   "summary": "MENAFN (syndicated) reports a new education project involving Object 1 and Baniyas Investment & Development Company in the UAE (education real estate, K 12). Key facts: capacity about 2,500 seats; target year 2027.",
+   "whyItMatters": "Adds planned capacity to the pipeline; relevant to operators, developers and suppliers.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 69,
+    "impact": 47,
+    "watchlistHits": 1,
+    "newEntities": 2,
+    "similarityToExisting": 0.07
+   },
+   "followUps": [
+    "Is Object 1 confirmed to be expanding, and where?",
+    "Who is Object 1 and who owns it?"
+   ],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M004",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000004",
+   "executionId": "EXE-20261203-morning-4",
+   "url": "https://gulfnews.com/uae/iim-ahmedabad-2-other-top-global-universities-to-open-in-dubai-1.500184365",
+   "originalHeadline": "IIM Ahmedabad, 2 other top global universities to open in Dubai",
+   "snippet": "",
+   "publisherId": "PUB-000002",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.278Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news",
+    "education_project"
+   ],
+   "primaryClass": "education_project",
+   "countries": [
+    "AE"
+   ],
+   "sectors": [
+    "higher-education"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "IIM Ahmedabad",
+      "kind": "org"
+     },
+     "score": 0,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": [
+     "AE"
+    ]
+   },
+   "summary": "Gulf News reports a new education project involving IIM Ahmedabad in the UAE (higher education).",
+   "whyItMatters": "Adds planned capacity to the pipeline; relevant to operators, developers and suppliers.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 57,
+    "impact": 30,
+    "watchlistHits": 0,
+    "newEntities": 1,
+    "similarityToExisting": 0.08
+   },
+   "followUps": [
+    "What capacity and opening date does the IIM Ahmedabad project have?"
+   ],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M005",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000004",
+   "executionId": "EXE-20261203-morning-4",
+   "url": "https://thepienews.com/dubai-welcomes-three-new-university-branch-campuses",
+   "originalHeadline": "Dubai welcomes three new university branch campuses",
+   "snippet": "",
+   "publisherId": "PUB-000006",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.278Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news",
+    "education_project"
+   ],
+   "primaryClass": "education_project",
+   "countries": [
+    "AE"
+   ],
+   "sectors": [
+    "higher-education"
+   ],
+   "entities": [],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": [
+     "AE"
+    ]
+   },
+   "summary": "The PIE News reports a new education project in the UAE (higher education).",
+   "whyItMatters": "Adds planned capacity to the pipeline; relevant to operators, developers and suppliers.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 57,
+    "impact": 30,
+    "watchlistHits": 0,
+    "newEntities": 0,
+    "similarityToExisting": 0.08
+   },
+   "followUps": [],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M006",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000008",
+   "executionId": "EXE-20261203-morning-8",
+   "url": "https://dealroom.co/news/176715-ashmore-buys-into-riyadh-schools-group-here2grow-in-fourth-education-dea",
+   "originalHeadline": "Ashmore buys into Riyadh schools group Here2Grow in fourth education deal",
+   "snippet": "Ashmore Investment Saudi Arabia, through its education fund, has become a strategic shareholder in Riyadh-based Here2Grow, which runs two international-curriculum schools and four daycare centres. It is the fund's fourth education acquisition since July 2025, taking equity deployed above SAR 300 million; terms were not disclosed.",
+   "publisherId": "PUB-000010",
+   "lang": "en",
+   "publishedAt": "2026-11-27",
+   "discoveredAt": "2026-12-03T08:38:22.279Z",
+   "dateConfidence": "stated",
+   "classes": [
+    "news",
+    "transaction"
+   ],
+   "primaryClass": "transaction",
+   "countries": [
+    "SA"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "Ashmore Investment",
+      "kind": "investor"
+     },
+     "score": 0,
+     "method": "none"
+    },
+    {
+     "mention": {
+      "name": "Here2Grow",
+      "kind": "org"
+     },
+     "score": 0,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [
+     {
+      "value": 300,
+      "currency": "SAR",
+      "usdMillions": 80,
+      "text": "SAR 300 million"
+     }
+    ],
+    "years": [
+     2025
+    ],
+    "locations": [
+     "SA"
+    ]
+   },
+   "summary": "Dealroom reports a transaction involving Ashmore Investment and Here2Grow in Saudi Arabia (K 12). Key facts: reported value SAR 300m (≈ USD 80m).",
+   "whyItMatters": "Signals capital flows and valuations in the sector; check parties against the transactions database.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "corroborated",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 78,
+    "impact": 64,
+    "watchlistHits": 1,
+    "newEntities": 2,
+    "similarityToExisting": 0.14
+   },
+   "followUps": [
+    "Who is Ashmore Investment and who owns it?",
+    "Arabic coverage of Ashmore Investment?"
+   ],
+   "hypothesisIds": [],
+   "clusterId": "CLU-20261203-morning-1",
+   "representative": true
+  },
+  {
+   "id": "CND-20261203-M007",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000008",
+   "executionId": "EXE-20261203-morning-8",
+   "url": "https://zawya.com/en/press-release/companies-news/ashmore-investment-saudi-arabia-becomes-strategic-shareholder-in-here2grow-in-riyadh-2333869",
+   "originalHeadline": "Ashmore Investment Saudi Arabia becomes strategic shareholder in Here2Grow in Riyadh",
+   "snippet": "",
+   "publisherId": "PUB-000011",
+   "lang": "en",
+   "publishedAt": "2026-11-27",
+   "discoveredAt": "2026-12-03T08:38:22.279Z",
+   "dateConfidence": "stated",
+   "classes": [
+    "news",
+    "transaction"
+   ],
+   "primaryClass": "transaction",
+   "countries": [
+    "SA"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "Ashmore Investment",
+      "kind": "investor"
+     },
+     "score": 0,
+     "method": "none"
+    },
+    {
+     "mention": {
+      "name": "Here2Grow",
+      "kind": "org"
+     },
+     "score": 0,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": [
+     "SA"
+    ]
+   },
+   "summary": "Zawya reports a transaction involving Ashmore Investment and Here2Grow in Saudi Arabia (K 12).",
+   "whyItMatters": "Signals capital flows and valuations in the sector; check parties against the transactions database.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "corroborated",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 65,
+    "impact": 30,
+    "watchlistHits": 1,
+    "newEntities": 2,
+    "similarityToExisting": 0.15
+   },
+   "followUps": [
+    "What was the value and stake in the Ashmore Investment transaction?",
+    "What was the value of the Ashmore Investment deal?"
+   ],
+   "hypothesisIds": [],
+   "clusterId": "CLU-20261203-morning-1",
+   "representative": false
+  },
+  {
+   "id": "CND-20261203-M008",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000008",
+   "executionId": "EXE-20261203-morning-8",
+   "url": "https://agbi.com/education/2026/11/international-schools-look-to-enter-saudi-arabia-market",
+   "originalHeadline": "International schools plan entry into Saudi market",
+   "snippet": "",
+   "publisherId": "PUB-000012",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.279Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news",
+    "commercial_signal"
+   ],
+   "primaryClass": "commercial_signal",
+   "countries": [
+    "SA"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": [
+     "SA"
+    ]
+   },
+   "summary": "AGBI reports a possible commercial move in Saudi Arabia (K 12).",
+   "whyItMatters": "An early signal of a possible deal, entry or expansion worth tracking.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 47,
+    "impact": 30,
+    "watchlistHits": 0,
+    "newEntities": 0,
+    "similarityToExisting": 0.1
+   },
+   "followUps": [],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M009",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000008",
+   "executionId": "EXE-20261203-morning-8",
+   "url": "https://gulfnews.com/amp/story/business%2Fmarkets%2Fwatch-dfm-listed-school-operator-taaleem-starts-talks-on-a-possible-entry-into-saudi-arabia-1.97984802",
+   "originalHeadline": "Watch: DFM-listed school operator Taaleem starts talks on a possible entry into Saudi Arabia",
+   "snippet": "DFM-listed school operator Taaleem is in talks on a possible entry into Saudi Arabia, considering options to expand its schools into the Saudi market.",
+   "publisherId": "PUB-000002",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.279Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news",
+    "commercial_signal"
+   ],
+   "primaryClass": "commercial_signal",
+   "countries": [
+    "SA"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "Taaleem",
+      "kind": "org"
+     },
+     "score": 0,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": [
+     "SA"
+    ]
+   },
+   "summary": "Gulf News reports a possible commercial move involving Taaleem in Saudi Arabia (K 12).",
+   "whyItMatters": "An early signal of a possible deal, entry or expansion worth tracking.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 47,
+    "impact": 30,
+    "watchlistHits": 0,
+    "newEntities": 1,
+    "similarityToExisting": 0.13
+   },
+   "followUps": [
+    "Is Taaleem confirmed to be expanding, and where?"
+   ],
+   "hypothesisIds": [
+    "HYP-000001"
+   ]
+  },
+  {
+   "id": "CND-20261203-M010",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000009",
+   "executionId": "EXE-20261203-morning-9",
+   "url": "https://pinsentmasons.com/out-law/news/saudi-arabia-new-public-private-partnerships-education",
+   "originalHeadline": "Saudi Arabia opens door to new era of public-private partnerships in education",
+   "snippet": "New Saudi regulations let the Ministry of Education outsource the management, operation, development or financing of public schools, education services and government education assets to private, foreign-investor and non-profit partners. The rules take effect with the General Education Law, expected in January 2027.",
+   "publisherId": "PUB-000015",
+   "lang": "en",
+   "publishedAt": "2026-11-25",
+   "discoveredAt": "2026-12-03T08:38:22.279Z",
+   "dateConfidence": "stated",
+   "classes": [
+    "news",
+    "regulatory"
+   ],
+   "primaryClass": "regulatory",
+   "countries": [
+    "SA"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "Ministry of Education",
+      "kind": "regulator"
+     },
+     "score": 0.5,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [],
+    "years": [
+     2027
+    ],
+    "locations": [
+     "SA"
+    ]
+   },
+   "summary": "Pinsent Masons Out-Law reports a regulatory development involving Ministry of Education in Saudi Arabia (K 12). Key facts: target year 2027.",
+   "whyItMatters": "Changes the operating or licensing environment for investors and operators.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 35,
+    "impact": 45,
+    "watchlistHits": 0,
+    "newEntities": 1,
+    "similarityToExisting": 0.27
+   },
+   "followUps": [],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M011",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000009",
+   "executionId": "EXE-20261203-morning-9",
+   "url": "https://pinsentmasons.com/out-law/news/regulations-give-saudi-private-education-providers-greater-clarity-over-new-regime",
+   "originalHeadline": "Regulations give Saudi private education providers greater clarity over new regime",
+   "snippet": "Saudi Arabia has published the first implementing regulations under its General Education Law, setting licensing and supervision rules for private education providers. They take effect with the law in January 2027 and replace the existing framework for private and international schools.",
+   "publisherId": "PUB-000015",
+   "lang": "en",
+   "publishedAt": "2026-11-18",
+   "discoveredAt": "2026-12-03T08:38:22.279Z",
+   "dateConfidence": "stated",
+   "classes": [
+    "news",
+    "regulatory"
+   ],
+   "primaryClass": "regulatory",
+   "countries": [
+    "SA"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [],
+   "extracted": {
+    "amounts": [],
+    "years": [
+     2027
+    ],
+    "locations": [
+     "SA"
+    ]
+   },
+   "summary": "Pinsent Masons Out-Law reports a regulatory development in Saudi Arabia (K 12). Key facts: target year 2027.",
+   "whyItMatters": "Changes the operating or licensing environment for investors and operators.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 35,
+    "impact": 45,
+    "watchlistHits": 0,
+    "newEntities": 0,
+    "similarityToExisting": 0.17
+   },
+   "followUps": [],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M012",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000009",
+   "executionId": "EXE-20261203-morning-9",
+   "url": "https://meed.com/exclusive-saudi-arabia-moves-on-schools-ppp-project",
+   "originalHeadline": "EXCLUSIVE: Saudi Arabia to tender schools PPP contract",
+   "snippet": "",
+   "publisherId": "PUB-000016",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.279Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news",
+    "tender"
+   ],
+   "primaryClass": "tender",
+   "countries": [
+    "SA"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": [
+     "SA"
+    ]
+   },
+   "summary": "",
+   "whyItMatters": "A procurement opening for operators, contractors and service providers.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_only",
+   "imageRights": "none",
+   "paywalled": true,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 53,
+    "impact": 30,
+    "watchlistHits": 1,
+    "newEntities": 0,
+    "similarityToExisting": 0.27
+   },
+   "followUps": [],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M013",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000013",
+   "executionId": "EXE-20261203-morning-13",
+   "url": "https://gulfnews.com/business/markets/middlesex-university-owner-eyes-bigger-growth-in-saudi-arabia-uae-after-listing-1.500416292",
+   "originalHeadline": "Middlesex University-owner eyes bigger growth in Saudi Arabia, UAE after listing",
+   "snippet": "",
+   "publisherId": "PUB-000002",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.279Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news",
+    "commercial_signal"
+   ],
+   "primaryClass": "commercial_signal",
+   "countries": [
+    "AE",
+    "SA"
+   ],
+   "sectors": [
+    "higher-education"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "Middlesex University",
+      "kind": "university"
+     },
+     "score": 0.5,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": [
+     "AE",
+     "SA"
+    ]
+   },
+   "summary": "Gulf News reports a possible commercial move involving Middlesex University in the UAE and Saudi Arabia (higher education).",
+   "whyItMatters": "An early signal of a possible deal, entry or expansion worth tracking.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 47,
+    "impact": 30,
+    "watchlistHits": 0,
+    "newEntities": 1,
+    "similarityToExisting": 0.14
+   },
+   "followUps": [
+    "Is Middlesex University confirmed to be expanding, and where?"
+   ],
+   "hypothesisIds": [
+    "HYP-000002"
+   ]
+  },
+  {
+   "id": "CND-20261203-M014",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000013",
+   "executionId": "EXE-20261203-morning-13",
+   "url": "https://zawya.com/en/capital-markets/equities/saudi-uae-school-operator-almasar-alshamils-retail-ipo-raises-479mln-xsxspczc",
+   "originalHeadline": "Saudi-UAE school operator Almasar Alshamil's retail IPO raises $479mln",
+   "snippet": "",
+   "publisherId": "PUB-000011",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.279Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news",
+    "transaction"
+   ],
+   "primaryClass": "transaction",
+   "countries": [
+    "AE",
+    "SA"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "Almasar Alshamil",
+      "kind": "org"
+     },
+     "score": 0,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": [
+     "AE",
+     "SA"
+    ]
+   },
+   "summary": "Zawya reports a transaction involving Almasar Alshamil in the UAE and Saudi Arabia (K 12).",
+   "whyItMatters": "Signals capital flows and valuations in the sector; check parties against the transactions database.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 70,
+    "impact": 30,
+    "watchlistHits": 0,
+    "newEntities": 1,
+    "similarityToExisting": 0.12
+   },
+   "followUps": [
+    "What was the value and stake in the Almasar Alshamil transaction?"
+   ],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M015",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000019",
+   "executionId": "EXE-20261203-morning-19",
+   "url": "https://mid-east.info/gess-dubai-2026-spotlights-regional-school-expansion-as-gcc-education-demand-grows",
+   "originalHeadline": "GESS Dubai 2026 Spotlights Regional School Expansion as GCC Education Demand Grows",
+   "snippet": "Dubai will see 26 new private education institutions open in the 2026-27 academic year. The article cites an Alpen Capital report projecting GCC student numbers rising from 14 million in 2024 to 15.5 million by 2029, requiring more than 2,800 additional schools.",
+   "publisherId": "PUB-000019",
+   "lang": "en",
+   "publishedAt": "2026-10-28",
+   "discoveredAt": "2026-12-03T08:38:22.279Z",
+   "dateConfidence": "stated",
+   "classes": [
+    "education_project",
+    "research_report"
+   ],
+   "primaryClass": "education_project",
+   "countries": [
+    "AE"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "Alpen Capital",
+      "kind": "investor"
+     },
+     "score": 0.33,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [],
+    "years": [
+     2026,
+     2029
+    ],
+    "locations": [
+     "AE"
+    ]
+   },
+   "summary": "Mid East reports a new education project involving Alpen Capital in the UAE (K 12). Key facts: target year 2029.",
+   "whyItMatters": "Adds planned capacity to the pipeline; relevant to operators, developers and suppliers.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "corroborated",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 57,
+    "impact": 30,
+    "watchlistHits": 0,
+    "newEntities": 1,
+    "similarityToExisting": 0.08
+   },
+   "followUps": [
+    "What capacity and opening date does the Alpen Capital project have?"
+   ],
+   "hypothesisIds": [],
+   "clusterId": "CLU-20261203-morning-2",
+   "representative": true
+  },
+  {
+   "id": "CND-20261203-M016",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-000019",
+   "executionId": "EXE-20261203-morning-19",
+   "url": "https://observerdubai.com/gess-dubai-2026-spotlights-regional-school-expansion-as-gcc-education-demand-grows",
+   "originalHeadline": "GESS Dubai 2026 Spotlights Regional School Expansion as GCC Education Demand Grows",
+   "snippet": "",
+   "publisherId": "PUB-000020",
+   "lang": "en",
+   "publishedAt": "2026-10-28",
+   "discoveredAt": "2026-12-03T08:38:22.279Z",
+   "dateConfidence": "stated",
+   "classes": [
+    "news",
+    "education_project"
+   ],
+   "primaryClass": "education_project",
+   "countries": [
+    "AE"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "GESS Dubai 2026 Spotlights Regional School",
+      "kind": "org"
+     },
+     "score": 0.17,
+     "method": "none"
+    },
+    {
+     "mention": {
+      "name": "GCC Education Demand Grows",
+      "kind": "org"
+     },
+     "score": 0.25,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [],
+    "years": [
+     2026
+    ],
+    "locations": [
+     "AE"
+    ]
+   },
+   "summary": "Observerdubai reports a new education project involving GESS Dubai 2026 Spotlights Regional School and GCC Education Demand Grows in the UAE (K 12).",
+   "whyItMatters": "Adds planned capacity to the pipeline; relevant to operators, developers and suppliers.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "corroborated",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 57,
+    "impact": 30,
+    "watchlistHits": 0,
+    "newEntities": 2,
+    "similarityToExisting": 0.08
+   },
+   "followUps": [
+    "What capacity and opening date does the GESS Dubai 2026 Spotlights Regional School project have?"
+   ],
+   "hypothesisIds": [],
+   "clusterId": "CLU-20261203-morning-2",
+   "representative": false
+  },
+  {
+   "id": "CND-20261203-M017",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-F20261203-morning-2",
+   "executionId": "EXE-20261203-morning-25",
+   "url": "https://zawya.com/en/press-release/companies-news/ashmore-saudi-completes-second-education-acquisition-in-riyadh-rtjmymgl",
+   "originalHeadline": "Ashmore Saudi completes second education acquisition in Riyadh",
+   "snippet": "",
+   "publisherId": "PUB-000011",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.313Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news",
+    "transaction"
+   ],
+   "primaryClass": "transaction",
+   "countries": [
+    "SA"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": [
+     "SA"
+    ]
+   },
+   "summary": "Zawya reports a transaction in Saudi Arabia (K 12).",
+   "whyItMatters": "Signals capital flows and valuations in the sector; check parties against the transactions database.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "corroborated",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 70,
+    "impact": 30,
+    "watchlistHits": 1,
+    "newEntities": 0,
+    "similarityToExisting": 0.2
+   },
+   "followUps": [],
+   "hypothesisIds": [],
+   "clusterId": "CLU-20261203-morning-3",
+   "representative": true
+  },
+  {
+   "id": "CND-20261203-M018",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-F20261203-morning-2",
+   "executionId": "EXE-20261203-morning-25",
+   "url": "https://enterpriseam.com/ksa/2026/08/06/ashmore-closes-in-on-a-third-riyadh-school-agreement-as-institutional-money-rolls-up-saudi-k-12",
+   "originalHeadline": "Ashmore closes in on a third Riyadh school agreement as institutional money rolls up Saudi K-12",
+   "snippet": "",
+   "publisherId": "PUB-000021",
+   "lang": "en",
+   "publishedAt": "2026-08-06",
+   "discoveredAt": "2026-12-03T08:38:22.314Z",
+   "dateConfidence": "inferred",
+   "classes": [
+    "news"
+   ],
+   "primaryClass": "news",
+   "countries": [
+    "SA"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": [
+     "SA"
+    ]
+   },
+   "summary": "Enterpriseam reports a development in Saudi Arabia (K 12).",
+   "whyItMatters": "Context for investors and operators following this market.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 35,
+    "impact": 30,
+    "watchlistHits": 1,
+    "newEntities": 0,
+    "similarityToExisting": 0.13
+   },
+   "followUps": [],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M019",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-F20261203-morning-2",
+   "executionId": "EXE-20261203-morning-25",
+   "url": "https://en.sharikatmubasher.com/news/article/21546191/ashmore-saudi-unveils-second-acquisition-in-saudi-education-sector?lang=en",
+   "originalHeadline": "Ashmore Saudi unveils second acquisition in Saudi education sector",
+   "snippet": "",
+   "publisherId": "PUB-000022",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.314Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news",
+    "transaction"
+   ],
+   "primaryClass": "transaction",
+   "countries": [
+    "SA"
+   ],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": [
+     "SA"
+    ]
+   },
+   "summary": "Sharikatmubasher reports a transaction in Saudi Arabia (K 12).",
+   "whyItMatters": "Signals capital flows and valuations in the sector; check parties against the transactions database.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "corroborated",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 70,
+    "impact": 30,
+    "watchlistHits": 0,
+    "newEntities": 0,
+    "similarityToExisting": 0.09
+   },
+   "followUps": [],
+   "hypothesisIds": [],
+   "clusterId": "CLU-20261203-morning-3",
+   "representative": false
+  },
+  {
+   "id": "CND-20261203-M020",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-F20261203-morning-3",
+   "executionId": "EXE-20261203-morning-26",
+   "url": "https://hl.com/about-us/transactions/outcomes-first-group-cognita",
+   "originalHeadline": "Houlihan Lokey Advises Outcomes First Group",
+   "snippet": "",
+   "publisherId": "PUB-000023",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.314Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news"
+   ],
+   "primaryClass": "news",
+   "countries": [],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "Houlihan Lokey Advises Outcomes First Group",
+      "kind": "org"
+     },
+     "score": 0,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": []
+   },
+   "summary": "Hl reports a development involving Houlihan Lokey Advises Outcomes First Group (K 12).",
+   "whyItMatters": "Context for investors and operators following this market.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 35,
+    "impact": 30,
+    "watchlistHits": 0,
+    "newEntities": 1,
+    "similarityToExisting": 0.09
+   },
+   "followUps": [],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M021",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-F20261203-morning-3",
+   "executionId": "EXE-20261203-morning-26",
+   "url": "https://privsource.com/acquisitions/deal/G5SOBg",
+   "originalHeadline": "The Rise Fund and Investcorp Acquire Majority Stake in Outcomes First Group",
+   "snippet": "",
+   "publisherId": "PUB-000024",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.314Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news",
+    "transaction"
+   ],
+   "primaryClass": "transaction",
+   "countries": [],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "Rise Fund",
+      "kind": "investor"
+     },
+     "score": 0,
+     "method": "none"
+    },
+    {
+     "mention": {
+      "name": "Investcorp Acquire Majority Stake",
+      "kind": "org"
+     },
+     "score": 0,
+     "method": "none"
+    },
+    {
+     "mention": {
+      "name": "Outcomes First Group",
+      "kind": "org"
+     },
+     "score": 0,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": []
+   },
+   "summary": "Privsource reports a transaction involving Rise Fund, Investcorp Acquire Majority Stake and Outcomes First Group (K 12).",
+   "whyItMatters": "Signals capital flows and valuations in the sector; check parties against the transactions database.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 70,
+    "impact": 30,
+    "watchlistHits": 1,
+    "newEntities": 3,
+    "similarityToExisting": 0.07
+   },
+   "followUps": [
+    "What was the value and stake in the Rise Fund transaction?"
+   ],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M022",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-F20261203-morning-5",
+   "executionId": "EXE-20261203-morning-28",
+   "url": "https://pitchbook.com/profiles/company/489650-86",
+   "originalHeadline": "OBM Education Overview",
+   "snippet": "",
+   "publisherId": "PUB-000025",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.314Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news"
+   ],
+   "primaryClass": "news",
+   "countries": [],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [
+    {
+     "mention": {
+      "name": "OBM Education Overview",
+      "kind": "org"
+     },
+     "score": 0.33,
+     "method": "none"
+    }
+   ],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": []
+   },
+   "summary": "Pitchbook reports a development involving OBM Education Overview (K 12).",
+   "whyItMatters": "Context for investors and operators following this market.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 35,
+    "impact": 30,
+    "watchlistHits": 0,
+    "newEntities": 1,
+    "similarityToExisting": 0
+   },
+   "followUps": [],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M023",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-F20261203-morning-6",
+   "executionId": "EXE-20261203-morning-29",
+   "url": "https://institutionalinvestor.com/article/2bszclvtuqra37uluqrk0/innovation/eem-sells-246m-stake-to-ashmore",
+   "originalHeadline": "eem sells 246m stake to ashmore",
+   "snippet": "",
+   "publisherId": "PUB-000026",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.314Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news",
+    "transaction"
+   ],
+   "primaryClass": "transaction",
+   "countries": [],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": []
+   },
+   "summary": "Institutionalinvestor reports a transaction (K 12).",
+   "whyItMatters": "Signals capital flows and valuations in the sector; check parties against the transactions database.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 65,
+    "impact": 30,
+    "watchlistHits": 0,
+    "newEntities": 0,
+    "similarityToExisting": 0
+   },
+   "followUps": [],
+   "hypothesisIds": []
+  },
+  {
+   "id": "CND-20261203-M024",
+   "cycleId": "CYC-20261203-morning",
+   "queryId": "QRY-F20261203-morning-6",
+   "executionId": "EXE-20261203-morning-29",
+   "url": "https://funds-europe.com/ashmore-buys-emerging-markets-specialist",
+   "originalHeadline": "Ashmore buys emerging markets specialist",
+   "snippet": "",
+   "publisherId": "PUB-000027",
+   "lang": "en",
+   "discoveredAt": "2026-12-03T08:38:22.314Z",
+   "dateConfidence": "unknown",
+   "classes": [
+    "news",
+    "transaction"
+   ],
+   "primaryClass": "transaction",
+   "countries": [],
+   "sectors": [
+    "k-12"
+   ],
+   "entities": [],
+   "extracted": {
+    "amounts": [],
+    "years": [],
+    "locations": []
+   },
+   "summary": "Funds Europe reports a transaction (K 12).",
+   "whyItMatters": "Signals capital flows and valuations in the sector; check parties against the transactions database.",
+   "summaryMethod": "rules",
+   "label": "External",
+   "verification": "unverified",
+   "permission": "link_and_summary",
+   "imageRights": "none",
+   "paywalled": false,
+   "injectionFlags": [],
+   "signals": {
+    "commercial": 65,
+    "impact": 30,
+    "watchlistHits": 0,
+    "newEntities": 0,
+    "similarityToExisting": 0
+   },
+   "followUps": [],
+   "hypothesisIds": []
+  }
+ ],
+ "clusters": [
+  {
+   "id": "CLU-20261203-morning-1",
+   "label": "Ashmore buys into Riyadh schools group Here2Grow in fourth education deal",
+   "candidateIds": [
+    "CND-20261203-M006",
+    "CND-20261203-M007"
+   ],
+   "reason": "same organisation, same kind of event, same week",
+   "representativeId": "CND-20261203-M006"
+  },
+  {
+   "id": "CLU-20261203-morning-2",
+   "label": "GESS Dubai 2026 Spotlights Regional School Expansion as GCC Education Demand Grows",
+   "candidateIds": [
+    "CND-20261203-M015",
+    "CND-20261203-M016"
+   ],
+   "reason": "similar headlines (100% overlap)",
+   "representativeId": "CND-20261203-M015"
+  },
+  {
+   "id": "CLU-20261203-morning-3",
+   "label": "Ashmore Saudi completes second education acquisition in Riyadh",
+   "candidateIds": [
+    "CND-20261203-M017",
+    "CND-20261203-M019"
+   ],
+   "reason": "similar headlines (50% overlap)",
+   "representativeId": "CND-20261203-M017"
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "HYP-000001",
+   "statement": "Taaleem may be preparing to enter or expand in Saudi Arabia",
+   "type": "possible_market_entry",
+   "entityIds": [
+    "new:taaleem"
+   ],
+   "confidence": 0.3,
+   "status": "open",
+   "evidence": [
+    {
+     "candidateId": "CND-20261203-M009",
+     "url": "https://gulfnews.com/amp/story/business%2Fmarkets%2Fwatch-dfm-listed-school-operator-taaleem-starts-talks-on-a-possible-entry-into-saudi-arabia-1.97984802",
+     "note": "“Watch: DFM-listed school operator Taaleem starts talks on a possible entry into Saudi Arab”",
+     "supports": true
+    }
+   ]
+  },
+  {
+   "id": "HYP-000002",
+   "statement": "Middlesex University may be preparing to enter or expand in the UAE and Saudi Arabia",
+   "type": "possible_market_entry",
+   "entityIds": [
+    "new:middlesex university"
+   ],
+   "confidence": 0.3,
+   "status": "open",
+   "evidence": [
+    {
+     "candidateId": "CND-20261203-M013",
+     "url": "https://gulfnews.com/business/markets/middlesex-university-owner-eyes-bigger-growth-in-saudi-arabia-uae-after-listing-1.500416292",
+     "note": "“Middlesex University-owner eyes bigger growth in Saudi Arabia, UAE after listing”",
+     "supports": true
+    }
+   ]
+  }
+ ],
+ "watchlists": [
+  {
+   "id": "WL-000001",
+   "name": "Saudi K-12 market entries",
+   "type": "country_sector",
+   "keywords": [
+    "saudi",
+    "riyadh",
+    "jeddah",
+    "السعودية",
+    "license",
+    "new campus"
+   ],
+   "entityIds": [],
+   "origin": "editor",
+   "status": "active"
+  },
+  {
+   "id": "WL-000002",
+   "name": "UAE school M&A",
+   "type": "pending_transaction",
+   "keywords": [
+    "acquisition",
+    "acquire",
+    "stake",
+    "استحواذ",
+    "dubai",
+    "abu dhabi"
+   ],
+   "entityIds": [],
+   "origin": "editor",
+   "status": "active"
+  },
+  {
+   "id": "WL-000003",
+   "name": "Branch campuses in the GCC",
+   "type": "trend",
+   "keywords": [
+    "branch campus",
+    "international campus",
+    "فرع"
+   ],
+   "entityIds": [],
+   "origin": "editor",
+   "status": "active"
+  },
+  {
+   "id": "WL-000004",
+   "name": "Education PPPs and tenders",
+   "type": "policy",
+   "keywords": [
+    "ppp",
+    "tender",
+    "public-private",
+    "مناقصة"
+   ],
+   "entityIds": [],
+   "origin": "editor",
+   "status": "active"
+  },
+  {
+   "id": "WL-000005",
+   "name": "Education IPOs and listings",
+   "type": "investor",
+   "keywords": [
+    "ipo",
+    "tadawul",
+    "listing",
+    "adx",
+    "dfm",
+    "طرح"
+   ],
+   "entityIds": [],
+   "origin": "editor",
+   "status": "active"
+  },
+  {
+   "id": "WL-000006",
+   "name": "African private school investors",
+   "type": "investor",
+   "keywords": [
+    "africa",
+    "nigeria",
+    "kenya",
+    "egypt",
+    "private equity"
+   ],
+   "entityIds": [],
+   "origin": "editor",
+   "status": "active"
+  },
+  {
+   "id": "WL-000007",
+   "name": "Ashmore Investment",
+   "type": "investor",
+   "keywords": [
+    "Ashmore Investment"
+   ],
+   "entityIds": [],
+   "origin": "ai_suggested",
+   "status": "suggested"
+  },
+  {
+   "id": "WL-000008",
+   "name": "Here2Grow",
+   "type": "operator",
+   "keywords": [
+    "Here2Grow"
+   ],
+   "entityIds": [],
+   "origin": "ai_suggested",
+   "status": "suggested"
+  }
+ ],
+ "watchlistEvents": [
+  {
+   "watchlistId": "WL-000002",
+   "candidateId": "CND-20261203-M001",
+   "summary": "Matched acquisition, acquire, dubai"
+  },
+  {
+   "watchlistId": "WL-000002",
+   "candidateId": "CND-20261203-M003",
+   "summary": "Matched dubai, abu dhabi"
+  },
+  {
+   "watchlistId": "WL-000001",
+   "candidateId": "CND-20261203-M006",
+   "summary": "Matched saudi, riyadh"
+  },
+  {
+   "watchlistId": "WL-000001",
+   "candidateId": "CND-20261203-M007",
+   "summary": "Matched saudi, riyadh"
+  },
+  {
+   "watchlistId": "WL-000004",
+   "candidateId": "CND-20261203-M012",
+   "summary": "Matched ppp, tender"
+  },
+  {
+   "watchlistId": "WL-000001",
+   "candidateId": "CND-20261203-M017",
+   "summary": "Matched saudi, riyadh"
+  },
+  {
+   "watchlistId": "WL-000001",
+   "candidateId": "CND-20261203-M018",
+   "summary": "Matched saudi, riyadh"
+  },
+  {
+   "watchlistId": "WL-000002",
+   "candidateId": "CND-20261203-M021",
+   "summary": "Matched acquire, stake"
+  }
+ ],
+ "followUps": [
+  {
+   "id": "FUT-20261203-morning-1",
+   "question": "Who is Ashmore Investment and who owns it?",
+   "fromCandidateId": "CND-20261203-M006",
+   "depth": 1,
+   "queries": [
+    {
+     "id": "QRY-F20261203-morning-1",
+     "text": "Ashmore Investment education company owner investors",
+     "lang": "en",
+     "country": "SA",
+     "sector": "k-12",
+     "category": "news",
+     "topic": "follow-up",
+     "windowDays": 365,
+     "origin": "follow_up",
+     "parentId": "QRY-000008",
+     "depth": 1,
+     "active": true
+    }
+   ],
+   "status": "ran"
+  },
+  {
+   "id": "FUT-20261203-morning-2",
+   "question": "Arabic coverage of Ashmore Investment?",
+   "fromCandidateId": "CND-20261203-M006",
+   "depth": 1,
+   "queries": [
+    {
+     "id": "QRY-F20261203-morning-2",
+     "text": "Ashmore Investment تعليم السعودية",
+     "lang": "ar",
+     "country": "SA",
+     "sector": "k-12",
+     "category": "news",
+     "topic": "follow-up",
+     "windowDays": 365,
+     "origin": "follow_up",
+     "parentId": "QRY-000008",
+     "depth": 1,
+     "active": true
+    }
+   ],
+   "status": "ran"
+  },
+  {
+   "id": "FUT-20261203-morning-3",
+   "question": "What was the value of the OFG Education deal?",
+   "fromCandidateId": "CND-20261203-M001",
+   "depth": 1,
+   "queries": [
+    {
+     "id": "QRY-F20261203-morning-3",
+     "text": "OFG Education acquisition value stake",
+     "lang": "en",
+     "country": "AE",
+     "sector": "k-12",
+     "category": "news",
+     "topic": "follow-up",
+     "windowDays": 365,
+     "origin": "follow_up",
+     "parentId": "QRY-000001",
+     "depth": 1,
+     "active": true
+    }
+   ],
+   "status": "ran"
+  },
+  {
+   "id": "FUT-20261203-morning-4",
+   "question": "Who is OFG Education and who owns it?",
+   "fromCandidateId": "CND-20261203-M001",
+   "depth": 1,
+   "queries": [
+    {
+     "id": "QRY-F20261203-morning-4",
+     "text": "OFG Education education company owner investors",
+     "lang": "en",
+     "country": "AE",
+     "sector": "k-12",
+     "category": "news",
+     "topic": "follow-up",
+     "windowDays": 365,
+     "origin": "follow_up",
+     "parentId": "QRY-000001",
+     "depth": 1,
+     "active": true
+    }
+   ],
+   "status": "ran"
+  },
+  {
+   "id": "FUT-20261203-morning-5",
+   "question": "Who is Object 1 and who owns it?",
+   "fromCandidateId": "CND-20261203-M003",
+   "depth": 1,
+   "queries": [
+    {
+     "id": "QRY-F20261203-morning-5",
+     "text": "Object 1 education company owner investors",
+     "lang": "en",
+     "country": "AE",
+     "sector": "education-real-estate",
+     "category": "news",
+     "topic": "follow-up",
+     "windowDays": 365,
+     "origin": "follow_up",
+     "parentId": "QRY-000001",
+     "depth": 1,
+     "active": true
+    }
+   ],
+   "status": "ran"
+  },
+  {
+   "id": "FUT-20261203-morning-6",
+   "question": "What was the value of the Ashmore Investment deal?",
+   "fromCandidateId": "CND-20261203-M007",
+   "depth": 1,
+   "queries": [
+    {
+     "id": "QRY-F20261203-morning-6",
+     "text": "Ashmore Investment acquisition value stake",
+     "lang": "en",
+     "country": "SA",
+     "sector": "k-12",
+     "category": "news",
+     "topic": "follow-up",
+     "windowDays": 365,
+     "origin": "follow_up",
+     "parentId": "QRY-000008",
+     "depth": 1,
+     "active": true
+    }
+   ],
+   "status": "ran"
+  }
+ ],
+ "scores": [
+  {
+   "candidateId": "CND-20261203-M001",
+   "total": 79.2,
+   "band": "featured",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 77,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; transaction"
+    },
+    {
+     "component": "strategic",
+     "score": 100,
+     "weight": 20,
+     "explanation": "Class priority 95 (transaction); +8 for 1 watchlist hit(s)"
+    },
+    {
+     "component": "credibility",
+     "score": 60,
+     "weight": 15,
+     "explanation": "MENAFN (syndicated): known publisher (editor-maintained list) (60)"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "AE is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 82,
+     "weight": 10,
+     "explanation": "2 day(s) old; half-life 7 days for transaction"
+    },
+    {
+     "component": "impact",
+     "score": 43,
+     "weight": 10,
+     "explanation": "2,000 seats"
+    },
+    {
+     "component": "depth",
+     "score": 69,
+     "weight": 5,
+     "explanation": "2 concrete fact(s); 380 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 100,
+     "weight": 5,
+     "explanation": "10% similar to existing EduBI coverage; 3 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M002",
+   "total": 68.9,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 57,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; new capacity"
+    },
+    {
+     "component": "strategic",
+     "score": 92,
+     "weight": 20,
+     "explanation": "Class priority 92 (education project)"
+    },
+    {
+     "component": "credibility",
+     "score": 70,
+     "weight": 15,
+     "explanation": "Khaleej Times: known publisher (editor-maintained list) (75); −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "AE is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 50,
+     "weight": 10,
+     "explanation": "17,000 seats"
+    },
+    {
+     "component": "depth",
+     "score": 50,
+     "weight": 5,
+     "explanation": "2 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 85,
+     "weight": 5,
+     "explanation": "15% similar to existing EduBI coverage"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M003",
+   "total": 77.4,
+   "band": "featured",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 69,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; new capacity"
+    },
+    {
+     "component": "strategic",
+     "score": 100,
+     "weight": 20,
+     "explanation": "Class priority 92 (education project); +8 for 1 watchlist hit(s)"
+    },
+    {
+     "component": "credibility",
+     "score": 60,
+     "weight": 15,
+     "explanation": "MENAFN (syndicated): known publisher (editor-maintained list) (60)"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "AE is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 81,
+     "weight": 10,
+     "explanation": "3 day(s) old; half-life 10 days for education project"
+    },
+    {
+     "component": "impact",
+     "score": 47,
+     "weight": 10,
+     "explanation": "2,500 seats"
+    },
+    {
+     "component": "depth",
+     "score": 67,
+     "weight": 5,
+     "explanation": "2 concrete fact(s); 343 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 100,
+     "weight": 5,
+     "explanation": "7% similar to existing EduBI coverage; 2 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M004",
+   "total": 66.7,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 57,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; new capacity"
+    },
+    {
+     "component": "strategic",
+     "score": 92,
+     "weight": 20,
+     "explanation": "Class priority 92 (education project)"
+    },
+    {
+     "component": "credibility",
+     "score": 70,
+     "weight": 15,
+     "explanation": "Gulf News: known publisher (editor-maintained list) (75); −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "AE is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 100,
+     "weight": 5,
+     "explanation": "8% similar to existing EduBI coverage; 1 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M005",
+   "total": 66.7,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 57,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; new capacity"
+    },
+    {
+     "component": "strategic",
+     "score": 92,
+     "weight": 20,
+     "explanation": "Class priority 92 (education project)"
+    },
+    {
+     "component": "credibility",
+     "score": 73,
+     "weight": 15,
+     "explanation": "The PIE News: known publisher (editor-maintained list) (78); −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "AE is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 92,
+     "weight": 5,
+     "explanation": "8% similar to existing EduBI coverage"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M006",
+   "total": 82.2,
+   "band": "featured",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 78,
+     "weight": 25,
+     "explanation": "Rule-based judgment; value ≈ USD 80m; transaction"
+    },
+    {
+     "component": "strategic",
+     "score": 100,
+     "weight": 20,
+     "explanation": "Class priority 95 (transaction); +8 for 1 watchlist hit(s)"
+    },
+    {
+     "component": "credibility",
+     "score": 83,
+     "weight": 15,
+     "explanation": "Dealroom: known publisher (editor-maintained list) (75); +8: corroborated by another publisher in this cycle"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "SA is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 55,
+     "weight": 10,
+     "explanation": "6 day(s) old; half-life 7 days for transaction"
+    },
+    {
+     "component": "impact",
+     "score": 64,
+     "weight": 10,
+     "explanation": "value SAR 300 million"
+    },
+    {
+     "component": "depth",
+     "score": 67,
+     "weight": 5,
+     "explanation": "2 concrete fact(s); 331 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 100,
+     "weight": 5,
+     "explanation": "14% similar to existing EduBI coverage; 2 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M007",
+   "total": 74.5,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 65,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; transaction"
+    },
+    {
+     "component": "strategic",
+     "score": 100,
+     "weight": 20,
+     "explanation": "Class priority 95 (transaction); +8 for 1 watchlist hit(s)"
+    },
+    {
+     "component": "credibility",
+     "score": 88,
+     "weight": 15,
+     "explanation": "Zawya: known publisher (editor-maintained list) (80); +8: corroborated by another publisher in this cycle"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "SA is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 55,
+     "weight": 10,
+     "explanation": "6 day(s) old; half-life 7 days for transaction"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 100,
+     "weight": 5,
+     "explanation": "15% similar to existing EduBI coverage; 2 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M008",
+   "total": 63,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 47,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated"
+    },
+    {
+     "component": "strategic",
+     "score": 85,
+     "weight": 20,
+     "explanation": "Class priority 85 (commercial signal)"
+    },
+    {
+     "component": "credibility",
+     "score": 75,
+     "weight": 15,
+     "explanation": "AGBI: known publisher (editor-maintained list) (80); −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "SA is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 90,
+     "weight": 5,
+     "explanation": "10% similar to existing EduBI coverage"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M009",
+   "total": 63,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 47,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated"
+    },
+    {
+     "component": "strategic",
+     "score": 85,
+     "weight": 20,
+     "explanation": "Class priority 85 (commercial signal)"
+    },
+    {
+     "component": "credibility",
+     "score": 70,
+     "weight": 15,
+     "explanation": "Gulf News: known publisher (editor-maintained list) (75); −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "SA is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 38,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 150 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 97,
+     "weight": 5,
+     "explanation": "13% similar to existing EduBI coverage; 1 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M010",
+   "total": 64.9,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 35,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated"
+    },
+    {
+     "component": "strategic",
+     "score": 80,
+     "weight": 20,
+     "explanation": "Class priority 80 (regulatory)"
+    },
+    {
+     "component": "credibility",
+     "score": 80,
+     "weight": 15,
+     "explanation": "Pinsent Masons Out-Law: known publisher (editor-maintained list) (80)"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "SA is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 67,
+     "weight": 10,
+     "explanation": "8 day(s) old; half-life 14 days for regulatory"
+    },
+    {
+     "component": "impact",
+     "score": 45,
+     "weight": 10,
+     "explanation": "affects all operators in scope"
+    },
+    {
+     "component": "depth",
+     "score": 56,
+     "weight": 5,
+     "explanation": "1 concrete fact(s); 317 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 83,
+     "weight": 5,
+     "explanation": "27% similar to existing EduBI coverage; 1 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M011",
+   "total": 62.9,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 35,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated"
+    },
+    {
+     "component": "strategic",
+     "score": 80,
+     "weight": 20,
+     "explanation": "Class priority 80 (regulatory)"
+    },
+    {
+     "component": "credibility",
+     "score": 80,
+     "weight": 15,
+     "explanation": "Pinsent Masons Out-Law: known publisher (editor-maintained list) (80)"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "SA is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 48,
+     "weight": 10,
+     "explanation": "15 day(s) old; half-life 14 days for regulatory"
+    },
+    {
+     "component": "impact",
+     "score": 45,
+     "weight": 10,
+     "explanation": "affects all operators in scope"
+    },
+    {
+     "component": "depth",
+     "score": 54,
+     "weight": 5,
+     "explanation": "1 concrete fact(s); 287 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 83,
+     "weight": 5,
+     "explanation": "17% similar to existing EduBI coverage"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M012",
+   "total": 66,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 53,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated"
+    },
+    {
+     "component": "strategic",
+     "score": 93,
+     "weight": 20,
+     "explanation": "Class priority 85 (tender); +8 for 1 watchlist hit(s)"
+    },
+    {
+     "component": "credibility",
+     "score": 80,
+     "weight": 15,
+     "explanation": "MEED: known publisher (editor-maintained list) (85); −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "SA is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 73,
+     "weight": 5,
+     "explanation": "27% similar to existing EduBI coverage"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M013",
+   "total": 62.6,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 47,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated"
+    },
+    {
+     "component": "strategic",
+     "score": 85,
+     "weight": 20,
+     "explanation": "Class priority 85 (commercial signal)"
+    },
+    {
+     "component": "credibility",
+     "score": 70,
+     "weight": 15,
+     "explanation": "Gulf News: known publisher (editor-maintained list) (75); −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "AE is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 96,
+     "weight": 5,
+     "explanation": "14% similar to existing EduBI coverage; 1 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M014",
+   "total": 71.2,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 70,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; transaction"
+    },
+    {
+     "component": "strategic",
+     "score": 95,
+     "weight": 20,
+     "explanation": "Class priority 95 (transaction)"
+    },
+    {
+     "component": "credibility",
+     "score": 75,
+     "weight": 15,
+     "explanation": "Zawya: known publisher (editor-maintained list) (80); −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "AE is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 98,
+     "weight": 5,
+     "explanation": "12% similar to existing EduBI coverage; 1 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M015",
+   "total": 63.3,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 57,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; new capacity"
+    },
+    {
+     "component": "strategic",
+     "score": 92,
+     "weight": 20,
+     "explanation": "Class priority 92 (education project)"
+    },
+    {
+     "component": "credibility",
+     "score": 58,
+     "weight": 15,
+     "explanation": "Mid East: provisional: newly discovered unknown site, default for its type (50); +8: corroborated by another publisher in this cycle"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "AE is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 8,
+     "weight": 10,
+     "explanation": "36 day(s) old; half-life 10 days for education project"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 63,
+     "weight": 5,
+     "explanation": "2 concrete fact(s); 262 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 100,
+     "weight": 5,
+     "explanation": "8% similar to existing EduBI coverage; 1 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M016",
+   "total": 62.2,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 57,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; new capacity"
+    },
+    {
+     "component": "strategic",
+     "score": 92,
+     "weight": 20,
+     "explanation": "Class priority 92 (education project)"
+    },
+    {
+     "component": "credibility",
+     "score": 58,
+     "weight": 15,
+     "explanation": "Observerdubai: provisional: newly discovered unknown site, default for its type (50); +8: corroborated by another publisher in this cycle"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "AE is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 8,
+     "weight": 10,
+     "explanation": "36 day(s) old; half-life 10 days for education project"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 40,
+     "weight": 5,
+     "explanation": "1 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 100,
+     "weight": 5,
+     "explanation": "8% similar to existing EduBI coverage; 2 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M017",
+   "total": 72.5,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 70,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; transaction"
+    },
+    {
+     "component": "strategic",
+     "score": 100,
+     "weight": 20,
+     "explanation": "Class priority 95 (transaction); +8 for 1 watchlist hit(s)"
+    },
+    {
+     "component": "credibility",
+     "score": 83,
+     "weight": 15,
+     "explanation": "Zawya: known publisher (editor-maintained list) (80); +8: corroborated by another publisher in this cycle; −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "SA is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 80,
+     "weight": 5,
+     "explanation": "20% similar to existing EduBI coverage"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M018",
+   "total": 48.7,
+   "band": "database",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 35,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated"
+    },
+    {
+     "component": "strategic",
+     "score": 68,
+     "weight": 20,
+     "explanation": "Class priority 60 (news); +8 for 1 watchlist hit(s)"
+    },
+    {
+     "component": "credibility",
+     "score": 50,
+     "weight": 15,
+     "explanation": "Enterpriseam: provisional: newly discovered unknown site, default for its type (50)"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "SA is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 0,
+     "weight": 10,
+     "explanation": "119 day(s) old; half-life 4 days for news"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 87,
+     "weight": 5,
+     "explanation": "13% similar to existing EduBI coverage"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M019",
+   "total": 67.5,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 70,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; transaction"
+    },
+    {
+     "component": "strategic",
+     "score": 95,
+     "weight": 20,
+     "explanation": "Class priority 95 (transaction)"
+    },
+    {
+     "component": "credibility",
+     "score": 53,
+     "weight": 15,
+     "explanation": "Sharikatmubasher: provisional: newly discovered unknown site, default for its type (50); +8: corroborated by another publisher in this cycle; −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 100,
+     "weight": 10,
+     "explanation": "SA is a primary market"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 91,
+     "weight": 5,
+     "explanation": "9% similar to existing EduBI coverage"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M020",
+   "total": 43.5,
+   "band": "reject",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 35,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated"
+    },
+    {
+     "component": "strategic",
+     "score": 60,
+     "weight": 20,
+     "explanation": "Class priority 60 (news)"
+    },
+    {
+     "component": "credibility",
+     "score": 45,
+     "weight": 15,
+     "explanation": "Hl: provisional: newly discovered unknown site, default for its type (50); −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 25,
+     "weight": 10,
+     "explanation": "No target country identified"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 100,
+     "weight": 5,
+     "explanation": "9% similar to existing EduBI coverage; 1 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M021",
+   "total": 60.3,
+   "band": "regular",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 70,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; transaction"
+    },
+    {
+     "component": "strategic",
+     "score": 100,
+     "weight": 20,
+     "explanation": "Class priority 95 (transaction); +8 for 1 watchlist hit(s)"
+    },
+    {
+     "component": "credibility",
+     "score": 45,
+     "weight": 15,
+     "explanation": "Privsource: provisional: newly discovered unknown site, default for its type (50); −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 25,
+     "weight": 10,
+     "explanation": "No target country identified"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 100,
+     "weight": 5,
+     "explanation": "7% similar to existing EduBI coverage; 3 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M022",
+   "total": 43.5,
+   "band": "reject",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 35,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated"
+    },
+    {
+     "component": "strategic",
+     "score": 60,
+     "weight": 20,
+     "explanation": "Class priority 60 (news)"
+    },
+    {
+     "component": "credibility",
+     "score": 45,
+     "weight": 15,
+     "explanation": "Pitchbook: provisional: newly discovered unknown site, default for its type (50); −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 25,
+     "weight": 10,
+     "explanation": "No target country identified"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 100,
+     "weight": 5,
+     "explanation": "0% similar to existing EduBI coverage; 1 organisation(s) new to the database"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M023",
+   "total": 58,
+   "band": "database",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 65,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; transaction"
+    },
+    {
+     "component": "strategic",
+     "score": 95,
+     "weight": 20,
+     "explanation": "Class priority 95 (transaction)"
+    },
+    {
+     "component": "credibility",
+     "score": 45,
+     "weight": 15,
+     "explanation": "Institutionalinvestor: provisional: newly discovered unknown site, default for its type (50); −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 25,
+     "weight": 10,
+     "explanation": "No target country identified"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 100,
+     "weight": 5,
+     "explanation": "0% similar to existing EduBI coverage"
+    }
+   ]
+  },
+  {
+   "candidateId": "CND-20261203-M024",
+   "total": 58,
+   "band": "database",
+   "components": [
+    {
+     "component": "commercial",
+     "score": 65,
+     "weight": 25,
+     "explanation": "Rule-based judgment; no value stated; transaction"
+    },
+    {
+     "component": "strategic",
+     "score": 95,
+     "weight": 20,
+     "explanation": "Class priority 95 (transaction)"
+    },
+    {
+     "component": "credibility",
+     "score": 45,
+     "weight": 15,
+     "explanation": "Funds Europe: provisional: newly discovered unknown site, default for its type (50); −5: publication date unknown"
+    },
+    {
+     "component": "geographic",
+     "score": 25,
+     "weight": 10,
+     "explanation": "No target country identified"
+    },
+    {
+     "component": "freshness",
+     "score": 40,
+     "weight": 10,
+     "explanation": "Date unknown: neutral-low freshness"
+    },
+    {
+     "component": "impact",
+     "score": 30,
+     "weight": 10,
+     "explanation": "No size indicators found"
+    },
+    {
+     "component": "depth",
+     "score": 30,
+     "weight": 5,
+     "explanation": "0 concrete fact(s); 0 characters of description available"
+    },
+    {
+     "component": "novelty",
+     "score": 100,
+     "weight": 5,
+     "explanation": "0% similar to existing EduBI coverage"
+    }
+   ]
+  }
+ ],
+ "placements": [
+  {
+   "slot": "lead",
+   "candidateId": "CND-20261203-M006",
+   "since": "2026-12-03",
+   "pinned": false
+  },
+  {
+   "slot": "secondary",
+   "candidateId": "CND-20261203-M001",
+   "since": "2026-12-03",
+   "pinned": false
+  },
+  {
+   "slot": "secondary",
+   "candidateId": "CND-20261203-M003",
+   "since": "2026-12-03",
+   "pinned": false
+  },
+  {
+   "slot": "project",
+   "candidateId": "CND-20261203-M015",
+   "since": "2026-12-03",
+   "pinned": false
+  },
+  {
+   "slot": "regular",
+   "candidateId": "CND-20261203-M007",
+   "since": "2026-12-03"
+  },
+  {
+   "slot": "regular",
+   "candidateId": "CND-20261203-M010",
+   "since": "2026-12-03"
+  },
+  {
+   "slot": "regular",
+   "candidateId": "CND-20261203-M011",
+   "since": "2026-12-03"
+  },
+  {
+   "slot": "regular",
+   "candidateId": "CND-20261203-M016",
+   "since": "2026-12-03"
+  }
+ ],
+ "decisions": [
+  {
+   "candidateId": "CND-20261203-M002",
+   "decision": "demoted",
+   "reason": "Database only: publication date unknown. Confirm the date at the source before it can be published, so old news is never shown as new",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M004",
+   "decision": "demoted",
+   "reason": "Database only: publication date unknown. Confirm the date at the source before it can be published, so old news is never shown as new",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M005",
+   "decision": "demoted",
+   "reason": "Database only: publication date unknown. Confirm the date at the source before it can be published, so old news is never shown as new",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M007",
+   "decision": "demoted",
+   "reason": "Not eligible for featured slots: Another report of the same event scored higher",
+   "comparedWith": [
+    "CND-20261203-M006"
+   ],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M008",
+   "decision": "demoted",
+   "reason": "Database only: publication date unknown. Confirm the date at the source before it can be published, so old news is never shown as new",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M009",
+   "decision": "demoted",
+   "reason": "Database only: publication date unknown. Confirm the date at the source before it can be published, so old news is never shown as new",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M012",
+   "decision": "demoted",
+   "reason": "Database only: publication date unknown. Confirm the date at the source before it can be published, so old news is never shown as new",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M013",
+   "decision": "demoted",
+   "reason": "Database only: publication date unknown. Confirm the date at the source before it can be published, so old news is never shown as new",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M014",
+   "decision": "demoted",
+   "reason": "Database only: publication date unknown. Confirm the date at the source before it can be published, so old news is never shown as new",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M016",
+   "decision": "demoted",
+   "reason": "Not eligible for featured slots: Another report of the same event scored higher",
+   "comparedWith": [
+    "CND-20261203-M015"
+   ],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M017",
+   "decision": "demoted",
+   "reason": "Database only: publication date unknown. Confirm the date at the source before it can be published, so old news is never shown as new",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M018",
+   "decision": "demoted",
+   "reason": "Not eligible for featured slots: Newly discovered publisher (Enterpriseam) not yet reviewed, and no second source",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M019",
+   "decision": "demoted",
+   "reason": "Database only: publication date unknown. Confirm the date at the source before it can be published, so old news is never shown as new",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M020",
+   "decision": "rejected",
+   "reason": "Score 43.5 is below the database threshold (45)",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M021",
+   "decision": "demoted",
+   "reason": "Database only: publication date unknown. Confirm the date at the source before it can be published, so old news is never shown as new",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M022",
+   "decision": "rejected",
+   "reason": "Score 43.5 is below the database threshold (45)",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M023",
+   "decision": "demoted",
+   "reason": "Database only: publication date unknown. Confirm the date at the source before it can be published, so old news is never shown as new",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M024",
+   "decision": "demoted",
+   "reason": "Database only: publication date unknown. Confirm the date at the source before it can be published, so old news is never shown as new",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M006",
+   "decision": "selected",
+   "slot": "lead",
+   "reason": "Score 82.2 (featured); no item reached the lead threshold of 85, so the strongest featured item leads; ahead of “OFG Education enters GCC schools market with two UAE acquisitions” (79.2)",
+   "comparedWith": [
+    "CND-20261203-M001"
+   ],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M001",
+   "decision": "selected",
+   "slot": "secondary",
+   "reason": "Score 79.2 (featured); ahead of “Object 1 Marks Entry Into UAE Education Sector With Baniyas Investment & Develop” (77.4)",
+   "comparedWith": [
+    "CND-20261203-M003"
+   ],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M003",
+   "decision": "selected",
+   "slot": "secondary",
+   "reason": "Score 77.4 (featured)",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "-",
+   "decision": "kept",
+   "slot": "interview",
+   "reason": "Featured interview: no eligible candidate scored at least 60; slot left as is",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "-",
+   "decision": "kept",
+   "slot": "intelligence",
+   "reason": "Featured intelligence: no eligible candidate scored at least 60; slot left as is",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "-",
+   "decision": "kept",
+   "slot": "transaction",
+   "reason": "Featured transaction: no eligible candidate scored at least 60; slot left as is",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M015",
+   "decision": "selected",
+   "slot": "project",
+   "reason": "Score 63.3 (regular)",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "-",
+   "decision": "kept",
+   "slot": "opportunity",
+   "reason": "Featured opportunity signal: no eligible candidate scored at least 60; slot left as is",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M007",
+   "decision": "selected",
+   "slot": "regular",
+   "reason": "Regular section: score 74.5",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M010",
+   "decision": "selected",
+   "slot": "regular",
+   "reason": "Regular section: score 64.9",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M011",
+   "decision": "selected",
+   "slot": "regular",
+   "reason": "Regular section: score 62.9",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M016",
+   "decision": "selected",
+   "slot": "regular",
+   "reason": "Regular section: score 62.2",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M018",
+   "decision": "selected",
+   "reason": "Database and internal research only: score 48.7 (45–59)",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M006",
+   "decision": "selected",
+   "slot": "newsletter",
+   "reason": "Recommended for the next newsletter issue",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M001",
+   "decision": "selected",
+   "slot": "newsletter",
+   "reason": "Recommended for the next newsletter issue",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M003",
+   "decision": "selected",
+   "slot": "newsletter",
+   "reason": "Recommended for the next newsletter issue",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  },
+  {
+   "candidateId": "CND-20261203-M015",
+   "decision": "selected",
+   "slot": "newsletter",
+   "reason": "Recommended for the next newsletter issue",
+   "comparedWith": [],
+   "by": "AI editor-in-chief"
+  }
+ ],
+ "newsletter": [
+  "CND-20261203-M006",
+  "CND-20261203-M001",
+  "CND-20261203-M003",
+  "CND-20261203-M015"
+ ],
+ "skippedQueries": [],
+ "log": [
+  {
+   "at": "2026-12-03T08:38:22.276Z",
+   "level": "info",
+   "message": "Cycle CYC-20261203-morning started (morning); providers: fixture; classifier: rules"
+  },
+  {
+   "at": "2026-12-03T08:38:22.313Z",
+   "level": "info",
+   "message": "Follow-up round 1: 6 queries"
+  },
+  {
+   "at": "2026-12-03T08:38:22.321Z",
+   "level": "info",
+   "message": "Cycle CYC-20261203-morning finished: 24 candidates (16 before follow-ups), 8 placements recommended"
+  }
+ ],
+ "note": "Replay of real search results recorded on 3 December 2026 (no API key yet). Summaries by the rules engine."
+}

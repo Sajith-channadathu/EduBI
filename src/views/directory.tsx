@@ -133,11 +133,11 @@ export function OrgProfile({ slug }: { slug: string }) {
         <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <Mono name={o.name} size="lg" />
           <div style={{ flex: 1, minWidth: 260 }}>
-            <div className="meta" style={{ marginBottom: 6 }}>{o.types.map((t) => <Tag key={t} tone="navy">{t}</Tag>)}{o.claimed ? <Tag tone="good" title="Claimed by the organisation; owner edits go through review">Claimed profile</Tag> : <Tag tone="plain">Unclaimed</Tag>}<DemoNote text="Fictional organisation" /></div>
+            <div className="meta" style={{ marginBottom: 6 }}>{o.types.map((t) => <Tag key={t} tone="navy">{t}</Tag>)}{o.claimed ? <Tag tone="good" title="Claimed by the organisation; owner edits go through review">Claimed profile</Tag> : <Tag tone="plain">Unclaimed</Tag>}{o.layer === 'live_pilot' ? <span className="live-note">Live pilot: created from web discovery, unverified</span> : <DemoNote text="Fictional organisation" />}</div>
             <h1>{o.name}</h1>
             <p className="lede">{o.description}</p>
             <div className="meta" style={{ marginTop: 8 }}>
-              <span>{o.city}, {countryShort(o.country)}</span><span>Founded {o.founded}</span><span>{o.ownership}</span>
+              <span>{o.city}, {countryShort(o.country)}</span>{o.founded > 0 && <span>Founded {o.founded}</span>}<span>{o.ownership}</span>
               <span>Last verified {fmtDate(o.lastVerified)}</span><span className="ref" title="Permanent internal ID; never changes even if the name or URL changes">ID {o.id}</span>
             </div>
           </div>

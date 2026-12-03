@@ -1,0 +1,177 @@
+// Editorial desk for the Stage 4 engine, used by the admin. It loads the latest research cycle
+// (written by scripts/engine/run-cycle.ts), keeps the editor's settings and overrides, and
+// re-ranks live with the same pure functions the runner uses. Every override is audited.
+// Approving a bundle writes curated articles and linked records to the shared repository,
+// in the separate live-pilot layer.
+import cycleJson from '@/data/live/latest-cycle.json';
+import { applyEngineBundle, proposeBundle, type EngineBundle, type ItemDecision } from './engine/apply';
+import { DEFAULT_THRESHOLDS, DEFAULT_WEIGHTS, type Thresholds, type Weights } from './engine/config';
+import { recommend, type EditorOverrides } from './engine/editor';
+import { QUERY_LIBRARY } from './engine/queries';
+import { scoreCandidate } from './engine/score';
+import type { CycleResult, EditorialScore, Hypothesis, Permission, Publisher, SearchQuery, SlotName, WatchlistDef } from './engine/types';
+import { TODAY } from './format';
+import { commit, db, nextId } from './repo';
+
+export const cycle = cycleJson as unknown as CycleResult;
+export const ACTOR = 'S. Admin (demo)';
+
+export interface AuditEntry { at: string; who: string; action: string; detail?: string }
+export interface Publication { at: string; candidateId: string; articleSlug: string; headline: string; publisher: string; by: string; records: number }
+
+interface DeskState {
+  weights: Weights;
+  thresholds: Thresholds;
+  overrides: Required<Pick<EditorOverrides, 'rejected' | 'demoted'>> & { pinned: Partial<Record<SlotName, string>>; boosted: Record<string, number> };
+  publishers: Record<string, Partial<Pick<Publisher, 'status' | 'permission' | 'credibility'>>>;
+  paused: boolean;
+  autoPublish: boolean;
+  queries: SearchQuery[];
+  providers: { code: string; label: string; enabled: boolean; priority: number; status: string; note: string }[];
+  watchlists: WatchlistDef[];
+  bundles: EngineBundle[];
+  hypotheses: Hypothesis[];
+  publications: Publication[];
+  audit: AuditEntry[];
+}
+
+const initial = (): DeskState => ({
+  weights: { ...DEFAULT_WEIGHTS },
+  thresholds: { ...DEFAULT_THRESHOLDS },
+  overrides: { rejected: [], demoted: [], pinned: {}, boosted: {} },
+  publishers: {},
+  paused: false,
+  autoPublish: false,
+  queries: QUERY_LIBRARY.map((q) => ({ ...q })),
+  providers: [
+    { code: 'claude_web_search', label: 'Claude web search', enabled: true, priority: 1, status: 'Waiting for API key', note: 'Reachable from this workspace. English and Arabic. Results come with Claude citations.' },
+    { code: 'brave', label: 'Brave Search API', enabled: true, priority: 2, status: 'Blocked by network policy here', note: 'Implemented and tested with recorded responses. Needs BRAVE_API_KEY and network access.' },
+    { code: 'tavily', label: 'Tavily', enabled: false, priority: 3, status: 'Blocked by network policy here', note: 'Implemented and tested with recorded responses. Needs TAVILY_API_KEY and network access.' },
+    { code: 'fixture', label: 'Recorded results (replay)', enabled: true, priority: 9, status: 'Active for this cycle', note: 'Real search results captured on 3 Dec 2026, replayed through the same pipeline.' },
+  ],
+  watchlists: cycle.watchlists.map((w) => ({ ...w })),
+  bundles: [],
+  hypotheses: [],
+  publications: [],
+  audit: [{ at: `${cycle.asOf} ${cycle.finishedAt.slice(11, 16)}`, who: 'Research cycle', action: `Cycle ${cycle.id} completed`, detail: `${cycle.candidates.length} candidates, ${cycle.placements.filter((p) => p.slot !== 'regular').length} featured recommendations` }],
+});
+
+let state = initial();
+let version = 0;
+const listeners = new Set<() => void>();
+let cache: { v: number; scores: Map<string, EditorialScore>; publishers: Map<string, Publisher>; rec: ReturnType<typeof recommend> } | undefined;
+
+const now = () => `${TODAY} ${new Date().toTimeString().slice(0, 5)}`;
+function change(action: string, detail: string | undefined, f: (s: DeskState) => void) {
+  f(state);
+  state = { ...state };
+  state.audit = [{ at: now(), who: ACTOR, action, detail }, ...state.audit];
+  version += 1;
+  listeners.forEach((l) => l());
+}
+
+export function publishersNow(): Map<string, Publisher> {
+  return new Map(cycle.publishers.map((p) => [p.id, { ...p, ...state.publishers[p.id] }]));
+}
+
+/** Scores and recommendations under the current weights, thresholds, publisher reviews and overrides. */
+export function computed() {
+  if (cache?.v === version) return cache;
+  const publishers = publishersNow();
+  const cands = cycle.candidates.map((c) => {
+    const p = publishers.get(c.publisherId)!;
+    return { ...c, permission: (p.permission ?? c.permission) as Permission };
+  });
+  const scores = new Map(cands.map((c) => [c.id, scoreCandidate(c, publishers.get(c.publisherId), cycle.asOf, state.weights, state.thresholds)]));
+  const rec = recommend({ candidates: cands, scores, publishers, overrides: state.overrides, thresholds: state.thresholds, asOf: cycle.asOf, by: 'AI editor-in-chief (re-ranked with current settings)' });
+  cache = { v: version, scores, publishers, rec };
+  return cache;
+}
+
+export const desk = {
+  subscribe(l: () => void) { listeners.add(l); return () => { listeners.delete(l); }; },
+  version: () => version,
+  get: () => state,
+  reset() { state = initial(); version += 1; listeners.forEach((l) => l()); },
+
+  setWeight(k: keyof Weights, v: number) { const old = state.weights[k]; change('Changed scoring weight', `${k}: ${old} → ${v}`, (s) => { s.weights = { ...s.weights, [k]: v }; }); },
+  setThreshold(k: keyof Thresholds, v: number) { const old = state.thresholds[k]; change('Changed band threshold', `${k}: ${old} → ${v}`, (s) => { s.thresholds = { ...s.thresholds, [k]: v }; }); },
+  resetScoring() { change('Reset scoring model to brief defaults', undefined, (s) => { s.weights = { ...DEFAULT_WEIGHTS }; s.thresholds = { ...DEFAULT_THRESHOLDS }; }); },
+
+  pin(slot: SlotName, id: string) { change('Pinned content', `${id} to ${slot}`, (s) => { s.overrides = { ...s.overrides, pinned: { ...s.overrides.pinned, [slot]: id } }; }); },
+  unpin(slot: SlotName) { change('Removed pin', slot, (s) => { const p = { ...s.overrides.pinned }; delete p[slot]; s.overrides = { ...s.overrides, pinned: p }; }); },
+  reject(id: string, reason = 'editor decision') { change('Rejected candidate', `${id}: ${reason}`, (s) => { s.overrides = { ...s.overrides, rejected: [...new Set([...s.overrides.rejected, id])] }; }); },
+  demote(id: string) { change('Demoted candidate', id, (s) => { s.overrides = { ...s.overrides, demoted: [...new Set([...s.overrides.demoted, id])] }; }); },
+  boost(id: string, points: number) { change('Adjusted ranking', `${id}: ${points > 0 ? '+' : ''}${points} points`, (s) => { s.overrides = { ...s.overrides, boosted: { ...s.overrides.boosted, [id]: (s.overrides.boosted[id] ?? 0) + points } }; }); },
+  clearOverrides(id: string) {
+    change('Cleared overrides', id, (s) => {
+      const b = { ...s.overrides.boosted }; delete b[id];
+      const pinned = Object.fromEntries(Object.entries(s.overrides.pinned).filter(([, v]) => v !== id));
+      s.overrides = { rejected: s.overrides.rejected.filter((x) => x !== id), demoted: s.overrides.demoted.filter((x) => x !== id), boosted: b, pinned };
+    });
+  },
+
+  reviewPublisher(id: string, patch: Partial<Pick<Publisher, 'status' | 'permission' | 'credibility'>>) {
+    const p = cycle.publishers.find((x) => x.id === id);
+    change('Updated publisher', `${p?.name ?? id}: ${Object.entries(patch).map(([k, v]) => `${k} = ${v}`).join(', ')}`, (s) => { s.publishers = { ...s.publishers, [id]: { ...s.publishers[id], ...patch } }; });
+  },
+  setPaused(paused: boolean) { change(paused ? 'Paused automation' : 'Resumed automation', paused ? 'Scheduled cycles will skip until resumed' : undefined, (s) => { s.paused = paused; }); },
+  setAutoPublish(on: boolean) { change(on ? 'Enabled controlled auto-publishing (pilot: still requires approval)' : 'Disabled auto-publishing', undefined, (s) => { s.autoPublish = on; }); },
+  toggleQuery(id: string) { const q = state.queries.find((x) => x.id === id); change(q?.active ? 'Deactivated query' : 'Activated query', `${id}: ${q?.text}`, (s) => { s.queries = s.queries.map((x) => (x.id === id ? { ...x, active: !x.active } : x)); }); },
+  addQuery(q: Omit<SearchQuery, 'id' | 'origin' | 'depth' | 'active'>) {
+    const id = `QRY-${String(state.queries.length + 1).padStart(6, '0')}`;
+    change('Added query', `${id}: ${q.text}`, (s) => { s.queries = [...s.queries, { ...q, id, origin: 'editor', depth: 0, active: true }]; });
+  },
+  toggleProvider(code: string) { change('Changed provider', code, (s) => { s.providers = s.providers.map((p) => (p.code === code ? { ...p, enabled: !p.enabled } : p)); }); },
+  movePriority(code: string, dir: -1 | 1) {
+    change('Changed provider priority', code, (s) => {
+      const list = [...s.providers].sort((a, b) => a.priority - b.priority);
+      const i = list.findIndex((p) => p.code === code); const j = i + dir;
+      if (j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      s.providers = list.map((p, k) => ({ ...p, priority: k + 1 }));
+    });
+  },
+  setWatchlist(id: string, status: WatchlistDef['status']) { const w = state.watchlists.find((x) => x.id === id); change(status === 'active' ? 'Activated watchlist' : 'Paused watchlist', w?.name, (s) => { s.watchlists = s.watchlists.map((x) => (x.id === id ? { ...x, status } : x)); }); },
+
+  /** Step 11: prepare the review bundle for a candidate (idempotent). */
+  propose(candidateId: string): EngineBundle {
+    const existing = state.bundles.find((b) => b.candidateId === candidateId);
+    if (existing) return existing;
+    const c = cycle.candidates.find((x) => x.id === candidateId)!;
+    const b = proposeBundle(c, { ...cycle, publishers: [...publishersNow().values()] }, computed().scores.get(candidateId), { orgName: (id) => db.organisations.find((o) => o.id === id) }, state.bundles.length + 1);
+    change('Prepared review bundle', `${b.id}: ${b.items.length} proposed changes from “${c.originalHeadline.slice(0, 70)}”`, (s) => { s.bundles = [b, ...s.bundles]; });
+    return b;
+  },
+  decide(bundleId: string, itemId: string, d: ItemDecision) {
+    change(d === 'pending' ? 'Reset decision' : d === 'rejected' ? 'Rejected proposed change' : 'Approved proposed change', itemId, (s) => {
+      s.bundles = s.bundles.map((b) => (b.id === bundleId && b.status !== 'Applied' ? { ...b, decisions: { ...b.decisions, [itemId]: d } } : b));
+    });
+  },
+  approveAll(bundleId: string) {
+    change('Approved all remaining changes', bundleId, (s) => {
+      s.bundles = s.bundles.map((b) => (b.id === bundleId ? { ...b, decisions: Object.fromEntries(b.items.map((i) => [i.id, b.decisions[i.id] && b.decisions[i.id] !== 'pending' ? b.decisions[i.id] : 'approved'])) } : b));
+    });
+  },
+  edit(bundleId: string, itemId: string, key: string, value: string) {
+    state.bundles = state.bundles.map((b) => (b.id === bundleId ? { ...b, edits: { ...b.edits, [itemId]: { ...(b.edits[itemId] ?? {}), [key]: value } } } : b));
+    state = { ...state }; version += 1; listeners.forEach((l) => l());
+  },
+  /** Step 12: publish only what the editor approved. */
+  apply(bundleId: string) {
+    const b = state.bundles.find((x) => x.id === bundleId)!;
+    const c = cycle.candidates.find((x) => x.id === b.candidateId)!;
+    const copy: EngineBundle = { ...b };
+    const hyps: Hypothesis[] = [];
+    commit((d) => {
+      applyEngineBundle(copy, c, cycle.hypotheses, ACTOR, TODAY, d as never, (p) => (p === 'CHG' ? nextId('change') : nextId(({ ORG: 'org', PRJ: 'project', DEA: 'deal', ART: 'article' } as const)[p])), hyps);
+    });
+    const art = copy.result?.created.find((x) => x.kind === 'Curated article');
+    change('Applied review bundle', `${b.id}: ${copy.result!.applied.length} applied, ${copy.result!.skipped.length} skipped`, (s) => {
+      s.bundles = s.bundles.map((x) => (x.id === bundleId ? copy : x));
+      s.hypotheses = [...s.hypotheses, ...hyps.filter((h) => !s.hypotheses.some((x) => x.id === h.id))];
+      if (art) s.publications = [{ at: now(), candidateId: c.id, articleSlug: art.href.split('/').pop()!, headline: art.label, publisher: b.source.publisher, by: ACTOR, records: copy.result!.created.length + copy.result!.applied.length - 1 }, ...s.publications];
+    });
+    return copy.result!;
+  },
+};

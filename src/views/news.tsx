@@ -85,7 +85,7 @@ export function NewsIndex({ topicSlugParam }: { topicSlugParam?: string }) {
 function ArticleRow({ a }: { a: Article }) {
   return (
     <article className="panel" style={{ padding: '14px 18px', display: 'grid', gap: 6 }}>
-      <div className="meta"><span className="kicker">{TYPE_LABEL[a.type]}</span><span>{a.topic}</span><span>{a.countries.map(countryShort).join(', ')}</span><span>{fmtDate(a.date)}</span></div>
+      <div className="meta"><span className="kicker">{TYPE_LABEL[a.type]}</span>{a.external && <Tag tone="plain">{a.external.label} · {a.external.publisher}</Tag>}<span>{a.topic}</span><span>{a.countries.map(countryShort).join(', ')}</span><span>{fmtDate(a.date)}</span></div>
       <h2 className="serif" style={{ fontSize: 20, fontWeight: 600 }}><Link to={articleHref(a.slug)}>{a.headline}</Link></h2>
       <p className="muted" style={{ margin: 0 }}>{a.standfirst}</p>
       <LinkedChips refs={a.mentions} limit={4} />
@@ -96,6 +96,7 @@ function ArticleRow({ a }: { a: Article }) {
 export function ArticleView({ slug }: { slug: string }) {
   const a = findArticle(slug);
   if (!a) return <NotFound what="article" />;
+  if (a.external) return <ExternalArticleView a={a} />;
   const section = a.type === 'interview' ? { label: 'Interviews', to: '/interviews' } : a.type === 'intelligence' ? { label: 'Intelligence', to: '/intelligence' } : { label: 'News', to: '/news' };
   const refs = [...a.mentions, ...a.countries.map((c) => ({ kind: 'country' as const, id: c }))];
   const related = articles.filter((x) => x.slug !== a.slug && x.mentions.some((m) => a.mentions.some((n) => n.kind === m.kind && n.id === m.id))).slice(0, 5);
@@ -139,6 +140,57 @@ export function ArticleView({ slug }: { slug: string }) {
           <SideBox title="Related coverage"><ArticleList items={related} empty="No related coverage yet." /></SideBox>
           <AdvisoryPrompt context="this market" />
           <SideBox title="Get the EduBI Weekly"><p className="small muted">News, projects, deals and opportunities every Monday.</p><Link to="/newsletter" className="btn btn-navy btn-sm">Subscribe</Link></SideBox>
+        </aside>
+      </div></div>
+    </>
+  );
+}
+
+/** Stage 4: a curated external item. Linked and labelled, never reproduced (brief §6). */
+function ExternalArticleView({ a }: { a: Article }) {
+  const x = a.external!;
+  const refs = [...a.mentions.filter((m) => m.kind !== 'country'), ...a.countries.map((c) => ({ kind: 'country' as const, id: c }))];
+  const section = a.type === 'interview' ? { label: 'Interviews', to: '/interviews' } : a.type === 'intelligence' ? { label: 'Intelligence', to: '/intelligence' } : { label: 'News', to: '/news' };
+  return (
+    <>
+      <div className="detail-head"><div className="wrap">
+        <Crumbs items={[{ label: 'Home', to: '/' }, section, { label: 'Curated from the web' }]} />
+        <div className="meta" style={{ marginBottom: 8 }}>
+          <Tag tone="accent" title="Content label">{x.label}</Tag>
+          {a.countries.map((c) => <Link key={c} to={`/country/${c.toLowerCase()}`}><Tag tone="plain">{countryShort(c)}</Tag></Link>)}<Tag tone="plain">{a.segment}</Tag>
+          {a.layer === 'live_pilot' && <span className="live-note">Live pilot: discovered on the web, not yet verified by EduBI</span>}
+        </div>
+        <h1 style={{ maxWidth: 900 }}>{x.originalHeadline}</h1>
+        <div className="meta" style={{ marginTop: 10 }}>Originally published by <b>&nbsp;{x.publisher}&nbsp;</b>{x.author ? ` · ${x.author}` : ''}{x.publishedAt ? ` · ${fmtDate(x.publishedAt)}` : ''} · found by EduBI {fmtDate(x.discoveredAt.slice(0, 10))}</div>
+        <p style={{ marginTop: 14 }}><a className="btn btn-accent ext-read" href={x.url} target="_blank" rel="noopener noreferrer nofollow">Read the full story at {x.publisher} ↗</a>{x.paywalled && <span className="small muted" style={{ marginLeft: 10 }}>The publisher may require a subscription.</span>}</p>
+      </div></div>
+      <div className="page"><div className="wrap grid">
+        <article className="c8">
+          <div className="ext-box">
+            <div className="small muted" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em' }}>EduBI brief</div>
+            {a.standfirst ? <p style={{ fontSize: 17, margin: '6px 0 10px' }}>{a.standfirst}</p> : <p className="muted" style={{ margin: '6px 0 10px' }}>This publisher allows links only, so we do not summarise the article. Read it at the source.</p>}
+            <div><b>Why it matters:</b> {x.whyItMatters}</div>
+          </div>
+          <div className="notice small" style={{ maxWidth: 720 }}>
+            EduBI curates and links to reporting by other publishers. We write our own short summary and never reproduce the article, its images or quotes.
+            The summary was drafted with AI from the headline and search snippet and approved by an editor. Records linked below were created or updated from this item after editorial approval{a.layer === 'live_pilot' ? ', and stay marked as unverified until EduBI research confirms them' : ''}.
+          </div>
+          <h3 style={{ fontSize: 15, margin: '20px 0 6px' }}>Linked intelligence records</h3>
+          <LinkedChips refs={refs} />
+          <CorrectionLink page={articleHref(a.slug)} />
+        </article>
+        <aside className="c4" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <LinkedRecords refs={refs} />
+          <SideBox title="Source and attribution">
+            <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
+              <li>Publisher: <a href={x.url} target="_blank" rel="noopener noreferrer nofollow">{x.publisher}</a> ({x.publisherDomain})</li>
+              <li>Label: {x.label}</li>
+              <li>Verification: {x.verification}</li>
+              <li>Images: {x.imageRights === 'none' ? 'not reused (no rights)' : x.imageRights}</li>
+              {x.score !== undefined && <li>Editorial score: {x.score}</li>}
+              <li>Reference: {x.candidateId}</li>
+            </ul>
+          </SideBox>
         </aside>
       </div></div>
     </>

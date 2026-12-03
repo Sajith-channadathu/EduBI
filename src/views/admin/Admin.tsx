@@ -11,6 +11,7 @@ import { agentLog, agents, reviewTasks, type EnquiryStatus, type ReviewTask } fr
 import { articles, changeEvents, commit, fieldHistory, sourceName, tenders } from '@/lib/repo';
 import { workflow } from '@/lib/workflow';
 import { WorkflowAdmin } from './Workflow';
+import { ENGINE_SECTIONS, EngineSection } from './Engine';
 import { FieldHistoryTable } from '@/components/history';
 import { keyFactsWithProvenance } from '@/lib/repo';
 import { countries, sources } from '@/lib/repo';
@@ -100,6 +101,7 @@ const SECTIONS: { id: string; label: string; group: string; adm: string }[] = [
   { id: 'listings', label: 'Opportunity management', group: 'Marketplace', adm: 'ADM-12' },
   { id: 'requirements', label: 'Requirements', group: 'Marketplace', adm: 'ADM-12' },
   { id: 'tenders', label: 'Tender management', group: 'Marketplace', adm: 'ADM-04, FR-TND-01' },
+  ...ENGINE_SECTIONS.map((e) => ({ ...e, group: 'Intelligence engine' })),
   { id: 'sources', label: 'Source registry', group: 'AI and sources', adm: 'ADM-07' },
   { id: 'agents', label: 'AI agent monitoring', group: 'AI and sources', adm: 'ADM-06' },
   { id: 'audit', label: 'Audit and change history', group: 'Governance', adm: 'ADM-14, FR-DATA-01' },
@@ -172,6 +174,7 @@ function AdminLayout() {
           {current.id === 'requirements' && <RequirementsAdmin />}
           {current.id === 'sources' && <SourcesAdmin />}
           {current.id === 'agents' && <AgentsAdmin />}
+          {current.id.startsWith('eng-') && <EngineSection id={current.id} />}
         </div>
       </div>
     </div>

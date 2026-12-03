@@ -90,7 +90,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <>
       <div className="utility">
         <div className="wrap">
-          <span className="demo-flag"><b>DEMO</b> Interactive prototype. All organisations, people and figures are fictional demonstration data.</span>
+          <span className="demo-flag"><b>DEMO</b> Interactive prototype. Organisations, people and figures are fictional demonstration data, except items marked “Live pilot”, which link to real published sources.</span>
           <span className="spacer" />
           <div className="regions" role="group" aria-label="Market filter">
             {REGIONS.map((r) => (
@@ -139,7 +139,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <div>
               <div className="logo-mark" style={{ color: '#fff' }}>Edu<span style={{ color: '#5fd3c3' }}>BI</span></div>
               <p style={{ marginTop: 8 }}>News, data and opportunities for the business of education in the GCC and Africa. Promoted by Olmec; editorially independent.</p>
-              <p className="small">Prototype build for review. Not a live service. All content is fictional demonstration data.</p>
+              <p className="small">Prototype build for review. Not a live service. Content is fictional demonstration data, except items marked “Live pilot”.</p>
             </div>
             <div><h4>Coverage</h4><ul>
               <li><Link to="/news">News</Link></li><li><Link to="/projects">Projects tracker</Link></li><li><Link to="/deals">Transactions</Link></li><li><Link to="/intelligence">Market intelligence</Link></li><li><Link to="/interviews">Interviews</Link></li>

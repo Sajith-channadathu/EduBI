@@ -29,7 +29,7 @@ export function ProjectsIndex() {
   const [segment, setSegment] = useState(query.get('sector') ? sectors.find((s) => s.slug === query.get('sector'))?.segment ?? '' : '');
   const list = filterProjects(projects, { region, country: cf.country, type, status, year, segment });
   const pipe = list.filter((p) => p.status !== 'Opened' && p.status !== 'Cancelled');
-  const years = [...new Set(projects.map((p) => p.openingYear))].sort();
+  const years = [...new Set(projects.map((p) => p.openingYear).filter(Boolean))].sort();
   const byYear = years.map((y) => ({ label: String(y), value: pipe.filter((p) => p.openingYear === y).reduce((s, p) => s + p.capacity, 0) })).filter((x) => x.value);
   const active = [
     ...(cf.country && !cf.locked ? [{ label: countryShort(cf.country as never), clear: () => cf.setCountry('') }] : []),
@@ -65,7 +65,7 @@ export function ProjectsIndex() {
               { key: 'loc', label: 'Location', sort: (p) => p.country + p.city, render: (p) => <>{p.city}<div className="sub">{countryShort(p.country)}</div></> },
               { key: 'status', label: 'Status', sort: (p) => STATUSES.indexOf(p.status), render: (p) => <ProjectStatusTag s={p.status} /> },
               { key: 'cap', label: 'Seats', num: true, sort: (p) => p.capacity, render: (p) => fmtNum(p.capacity) },
-              { key: 'opens', label: 'Opens', num: true, sort: (p) => p.openingYear, render: (p) => p.openingYear },
+              { key: 'opens', label: 'Opens', num: true, sort: (p) => p.openingYear, render: (p) => p.openingYear || '—' },
               { key: 'conf', label: 'Conf.', render: (p) => <Conf c={p.confidence} /> },
             ]}
           />
@@ -106,15 +106,15 @@ export function ProjectDetail({ slug }: { slug: string }) {
     <>
       <div className="detail-head"><div className="wrap">
         <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Projects', to: '/projects' }, { label: countryShort(p.country), to: `/country/${p.country.toLowerCase()}` }]} />
-        <div className="meta" style={{ marginBottom: 8 }}><ProjectStatusTag s={p.status} /><Tag tone="plain">{p.type}</Tag><Tag tone="plain">{p.segment}</Tag><span>Confidence <Conf c={p.confidence} /></span><span className="ref" title="Permanent internal ID">ID {p.id}</span><DemoNote text="Fictional project" /></div>
+        <div className="meta" style={{ marginBottom: 8 }}><ProjectStatusTag s={p.status} /><Tag tone="plain">{p.type}</Tag><Tag tone="plain">{p.segment}</Tag><span>Confidence <Conf c={p.confidence} /></span><span className="ref" title="Permanent internal ID">ID {p.id}</span>{p.layer === 'live_pilot' ? <span className="live-note">Live pilot: from web discovery, unverified</span> : <DemoNote text="Fictional project" />}</div>
         <h1>{p.name}</h1>
         <p className="lede">{p.description}</p>
         <div className="facts">
           <div><div className="label">Operator</div><div className="value">{p.operator ? <Link to={`/org/${p.operator}`}>{orgName(p.operator)}</Link> : 'Being sought'}</div></div>
           <div><div className="label">Developer</div><div className="value">{p.developer ? <Link to={`/org/${p.developer}`}>{orgName(p.developer)}</Link> : 'Not disclosed'}</div></div>
           <div><div className="label">Location</div><div className="value">{p.city}, <Link to={`/country/${p.country.toLowerCase()}`}>{countryShort(p.country)}</Link></div></div>
-          <div><div className="label">Planned capacity</div><div className="value">{fmtNum(p.capacity)} seats</div></div>
-          <div><div className="label">Opening</div><div className="value">{p.openingYear}</div></div>
+          <div><div className="label">Planned capacity</div><div className="value">{p.capacity ? `${fmtNum(p.capacity)} seats` : 'Not stated'}</div></div>
+          <div><div className="label">Opening</div><div className="value">{p.openingYear || 'Not stated'}</div></div>
           <div><div className="label">Investment</div><div className="value">{p.investment ? <>{fmtMoney(p.investment)} ({fmtUsd(p.investment)})<div className="small muted">FX rate as of {fmtDate(p.investment.fxDate)}</div></> : 'Not public'}</div></div>
           <div><div className="label">Curricula</div><div className="value">{p.curricula.join(', ')}</div></div>
         </div>
@@ -236,7 +236,7 @@ export function DealDetail({ slug }: { slug: string }) {
     <>
       <div className="detail-head"><div className="wrap">
         <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Deals', to: '/deals' }]} />
-        <div className="meta" style={{ marginBottom: 8 }}><Tag tone="plain">{d.type}</Tag><StatusTag s={d.status} /><Tag tone="plain">{d.segment}</Tag><span>Confidence <Conf c={d.confidence} /></span><span className="ref" title="Permanent internal ID">ID {d.id}</span><DemoNote text="Fictional transaction" /></div>
+        <div className="meta" style={{ marginBottom: 8 }}><Tag tone="plain">{d.type}</Tag><StatusTag s={d.status} /><Tag tone="plain">{d.segment}</Tag><span>Confidence <Conf c={d.confidence} /></span><span className="ref" title="Permanent internal ID">ID {d.id}</span>{d.layer === 'live_pilot' ? <span className="live-note">Live pilot: from web discovery, unverified</span> : <DemoNote text="Fictional transaction" />}</div>
         <h1>{d.title}</h1>
         <p className="lede">{d.summary}</p>
         <div className="facts">
@@ -266,7 +266,7 @@ export function DealDetail({ slug }: { slug: string }) {
                 { key: 'n', label: 'Project', render: (p) => <Link to={`/projects/${p.slug}`} className="title">{p.name}</Link> },
                 { key: 's', label: 'Status', render: (p) => <ProjectStatusTag s={p.status} /> },
                 { key: 'c', label: 'Seats', num: true, render: (p) => fmtNum(p.capacity) },
-                { key: 'o', label: 'Opens', num: true, render: (p) => p.openingYear },
+                { key: 'o', label: 'Opens', num: true, render: (p) => p.openingYear || '—' },
               ]} />
             </section>
           )}

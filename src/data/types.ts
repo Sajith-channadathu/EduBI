@@ -19,6 +19,28 @@ export interface Money {
 export interface Identity {
   id: string;
   slugHistory?: string[];
+  /** Stage 4: records created from live web discovery sit in a separate, unverified layer. */
+  layer?: 'live_pilot';
+}
+
+/** Stage 4 (brief §6): an external item is curated and linked, never reproduced. */
+export interface ExternalRef {
+  url: string;
+  publisher: string;
+  publisherDomain: string;
+  originalHeadline: string;
+  author?: string;
+  publishedAt?: string;
+  discoveredAt: string;
+  label: 'External' | 'EduBI original' | 'Press release' | 'AI insight';
+  permission: 'blocked' | 'link_only' | 'link_and_summary' | 'excerpt_allowed' | 'full_text_licensed';
+  verification: 'unverified' | 'corroborated' | 'verified' | 'disputed';
+  paywalled: boolean;
+  imageRights: 'none' | 'licensed' | 'own_content';
+  whyItMatters: string;
+  score?: number;
+  candidateId: string;
+  cycleId: string;
 }
 
 /**
@@ -110,10 +132,12 @@ export interface Relationship {
   end?: string; // set when the relationship ended; history is kept
   sourceId: string;
   confidence: Confidence;
+  layer?: 'live_pilot';
 }
 
 export interface ChangeEvent {
   id: string;
+  layer?: 'live_pilot';
   entity: EntityRef;
   type: string;
   date: string;
@@ -276,4 +300,6 @@ export interface Article extends Identity {
   interviewee?: { name: string; role: string; org: string; quote: string };
   readMinutes: number;
   newsletterReady?: boolean;
+  /** Set for curated external items: body stays empty and the page links to the publisher. */
+  external?: ExternalRef;
 }

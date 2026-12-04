@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { APP_TABLES, backup } from './backup.mjs';
-import { connect, pgArgs, pgTool, requireEnv, root } from './lib.mjs';
+import { backupDir, connect, pgArgs, pgTool, requireEnv } from './lib.mjs';
 
 requireEnv();
 const argv = process.argv.slice(2);
@@ -15,7 +15,7 @@ const yes = argv.includes('--yes');
 const rl = createInterface({ input: process.stdin, output: process.stdout });
 
 async function pick() {
-  const dir = join(root, 'backups');
+  const dir = backupDir();
   const files = existsSync(dir) ? readdirSync(dir).filter((f) => /\.(dump|json)$/.test(f)).sort().reverse() : [];
   if (!files.length) { console.error('No backups found in the backups folder.'); process.exit(1); }
   files.slice(0, 20).forEach((f, i) => console.log(`  ${String(i + 1).padStart(2)}. ${f}`));

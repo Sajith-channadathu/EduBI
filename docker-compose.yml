@@ -1,0 +1,73 @@
+# EduBI on any Linux VPS (Hetzner, DigitalOcean, Oracle) or a Windows laptop with Docker Desktop.
+#   cp .env.example .env      then set POSTGRES_PASSWORD and EDUBI_SITE_PASSWORD
+#   docker compose up -d --build
+#   open http://localhost:3000  (on a VPS, put Caddy in front for HTTPS: docker compose --profile https up -d)
+# Services: db (PostgreSQL 18 with pgvector), web (portal + admin + API), scheduler (research cycles and
+# daily backups). Data lives in the named volume edubi-db; backups in the volume edubi-backups. Copy them to the
+# host with:  docker compose cp web:/app/backups ./backups
+name: edubi
+
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: edubi
+      POSTGRES_USER: edubi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - edubi-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edubi -d edubi"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Not published to the host. To reach it from the host (psql, pgAdmin), uncomment:
+    # ports: ["127.0.0.1:5432:5432"]
+
+  web:
+    build: .
+    image: edubi:latest
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://edubi:${POSTGRES_PASSWORD}@db:5432/edubi
+      PORT: "3000"
+    ports:
+      # Laptop: reachable from this computer only. On a VPS behind Caddy this can stay as it is.
+      - "${EDUBI_BIND:-127.0.0.1}:${EDUBI_PORT:-3000}:3000"
+    volumes:
+      - edubi-backups:/app/backups
+
+  scheduler:
+    image: edubi:latest
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+      web: { condition: service_started }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://edubi:${POSTGRES_PASSWORD}@db:5432/edubi
+    command: ["node", "scripts/deploy/scheduled-jobs.mjs", "loop"]
+    healthcheck: { disable: true }
+    volumes:
+      - edubi-backups:/app/backups
+
+  # Optional HTTPS for a VPS: set EDUBI_DOMAIN in .env (a DNS name pointing at the server), then
+  #   docker compose --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on: [web]
+    ports: ["80:80", "443:443"]
+    command: ["caddy", "reverse-proxy", "--from", "${EDUBI_DOMAIN:-localhost}", "--to", "web:3000"]
+    volumes:
+      - caddy-data:/data
+
+volumes:
+  edubi-db:
+  edubi-backups:
+  caddy-data:

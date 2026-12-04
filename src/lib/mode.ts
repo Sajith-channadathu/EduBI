@@ -6,6 +6,8 @@
 export type Mode = 'static' | 'local';
 export const MODE: Mode = process.env.NEXT_PUBLIC_EDUBI_MODE === 'local' ? 'local' : 'static';
 export const IS_LOCAL = MODE === 'local';
+/** The same full application, hosted on a server (Railway, Docker, VPS) instead of the laptop. Built with EDUBI_HOSTED=yes. */
+export const IS_HOSTED = IS_LOCAL && process.env.NEXT_PUBLIC_EDUBI_HOSTED === 'yes';
 
 /** Paid APIs (Claude, Brave, Tavily) stay off until the owner approves them. Never true in a static build. */
 export const PAID_APIS_ENABLED = IS_LOCAL && process.env.NEXT_PUBLIC_EDUBI_PAID_APIS === 'approved';

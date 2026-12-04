@@ -10,3 +10,4 @@ backups/
 .next-static/
 data/engine/
 *.bak
+.env

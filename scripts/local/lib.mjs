@@ -8,6 +8,8 @@ import pg from 'pg';
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const isWin = process.platform === 'win32';
 export const envFile = join(root, '.env.local');
+/** Where backups go: the backups folder, or EDUBI_BACKUP_DIR (a mounted volume on Railway or Docker). */
+export const backupDir = () => process.env.EDUBI_BACKUP_DIR || join(root, 'backups');
 
 /** Load .env.local into process.env (values already set in the environment win). */
 export function loadEnv() {
@@ -20,8 +22,10 @@ export function loadEnv() {
 }
 
 export function requireEnv() {
-  if (!loadEnv() || !process.env.DATABASE_URL) {
-    console.error('\nEduBI is not installed yet: .env.local with DATABASE_URL was not found.\nRun Install-EduBI.bat first (or: node scripts/local/setup.mjs).\n');
+  // On the laptop the settings come from .env.local; on Railway, Docker or a VPS they come from the environment.
+  loadEnv();
+  if (!process.env.DATABASE_URL) {
+    console.error('\nEduBI is not installed yet: DATABASE_URL was not found in .env.local or the environment.\nRun Install-EduBI.bat first (or: node scripts/local/setup.mjs).\n');
     process.exit(1);
   }
 }

@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { Tag } from '@/components/ui';
 import { reloadCycle, useSaveStatus } from '@/lib/localSync';
-import { IS_LOCAL, PAID_APIS_ENABLED } from '@/lib/mode';
+import { IS_HOSTED, IS_LOCAL, PAID_APIS_ENABLED } from '@/lib/mode';
 
 interface Health { database: string; pgvector: boolean; records: Record<string, number>; historyVersions: number; cycles: number; exports: { kind: string; records: number; zip_path: string; created_at: string }[]; paidApis: string; error?: string }
 type Result = { ok: boolean; message?: string; log?: string; [k: string]: unknown };
@@ -50,7 +50,7 @@ function LocalPanel() {
   const total = h?.records ? Object.values(h.records).reduce((a, b) => a + b, 0) : 0;
   return (
     <div className="admin-stack">
-      <div className="notice small"><b>Local application.</b> Every change in the portal and the admin is saved to PostgreSQL on this computer. Last save: {save.state === 'error' ? `failed (${save.error})` : save.lastSaved || 'no changes yet'}.</div>
+      <div className="notice small">{IS_HOSTED ? <><b>Hosted application.</b> Every change in the portal and the admin is saved to the PostgreSQL database on the server.</> : <><b>Local application.</b> Every change in the portal and the admin is saved to PostgreSQL on this computer.</>} Last save: {save.state === 'error' ? `failed (${save.error})` : save.lastSaved || 'no changes yet'}.</div>
       <section className="panel panel-pad">
         <h3 style={{ marginTop: 0 }}>Database</h3>
         {h?.error ? <p className="small">Not reachable: {h.error}</p> : !h ? <p className="small muted">Checking…</p> : (
@@ -72,6 +72,7 @@ function LocalPanel() {
           <button className="btn btn-ghost btn-sm" disabled={!!busy} onClick={() => act('Research cycle (simulation)', '/api/engine/run', { provider: 'simulation' }, reloadCycle)}>Run research cycle (simulation, no cost)</button>
           {PAID_APIS_ENABLED && <button className="btn btn-ghost btn-sm" disabled={!!busy} onClick={() => act('Research cycle (live search)', '/api/engine/run', { provider: 'claude' }, reloadCycle)}>Run live research cycle (paid)</button>}
           <button className="btn btn-ghost btn-sm" disabled={!!busy} onClick={() => act('Backup', '/api/backup')}>Back up database now</button>
+          <a className="btn btn-ghost btn-sm" href="/api/backup/download" download>Download backup (JSON)</a>
           <button className="btn btn-accent btn-sm" disabled={!!busy} onClick={() => act('Bluehost update package', '/api/export')}>Export Bluehost update package</button>
           <button className="btn btn-ghost btn-sm" disabled={!!busy} onClick={() => act('Bluehost full package', '/api/export', { full: true })}>Export full package (first upload)</button>
         </div>
@@ -87,7 +88,7 @@ function LocalPanel() {
             {out.r.log && !out.r.ok && <pre className="small" style={{ whiteSpace: 'pre-wrap', maxHeight: 200, overflow: 'auto' }}>{String(out.r.log).slice(-2000)}</pre>}
           </div>
         )}
-        <p className="small muted" style={{ marginBottom: 0 }}>Restoring a backup replaces the data, so it is done from Windows with Restore-Database.bat while EduBI is closed. Exports contain only published records and the latest research cycle: never enquiries, subscribers, keys or credentials.</p>
+        <p className="small muted" style={{ marginBottom: 0 }}>{IS_HOSTED ? 'Restoring a backup replaces the data, so it is done from a computer with node scripts/local/restore.mjs (see the Railway and Docker guide).' : 'Restoring a backup replaces the data, so it is done from Windows with Restore-Database.bat while EduBI is closed.'} Exports contain only published records and the latest research cycle: never enquiries, subscribers, keys or credentials.</p>
       </section>
       {h?.exports?.length ? (
         <section className="panel panel-pad">

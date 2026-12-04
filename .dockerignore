@@ -1,0 +1,13 @@
+node_modules
+.next
+.next-static
+out
+dist
+preview
+backups
+data/engine
+.git
+.env
+.env.local
+*.bak
+*.tsbuildinfo

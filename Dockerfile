@@ -15,6 +15,8 @@ RUN npm ci --no-audit --no-fund
 
 FROM deps AS build
 COPY . .
+# Railway passes service variables to the build; this one decides whether the admin shows the live-cycle button.
+ARG EDUBI_PAID_APIS=disabled
 ENV EDUBI_TARGET=local EDUBI_HOSTED=yes
 RUN npx next build && date -u +%FT%TZ > .next/edubi-local-build
 
